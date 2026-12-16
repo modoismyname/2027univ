@@ -185,6 +185,17 @@
     td.val .num.none .comp-line.down,td.val .num.v-no .comp-line.down,td.val .num.v-neu .comp-line.down{color:#93c5fd}
   }
   td.val .c-arr{margin-left:1px;font-size:9.5px}
+  /* 환산컷 값 옆 전년 대비 방향 화살표만 (경쟁률과 같은 색 규칙: 상승 붉은 ▲, 하락 푸른 ▼, 같음 —) */
+  td.val .h-val{white-space:nowrap}
+  td.val .h-arr{margin-left:2px;font-size:9px;vertical-align:2px}
+  td.val .h-arr.up{color:#b91c1c}
+  td.val .h-arr.down{color:#1e40af}
+  td.val .h-arr.same{opacity:.5}
+  @media (prefers-color-scheme: dark){
+    /* 다크모드에서 배경이 어두운 칸(색 없는 칸·지원불가)은 밝은 붉은/푸른색으로 */
+    td.val .num.v-neu .h-arr.up,td.val .num.v-no .h-arr.up{color:#fca5a5}
+    td.val .num.v-neu .h-arr.down,td.val .num.v-no .h-arr.down{color:#93c5fd}
+  }
   thead th .th-sub{font-size:9.5px;font-weight:600;opacity:.75;letter-spacing:-.04em;white-space:nowrap}
   .v-safe{background:var(--safe)} .v-bal{background:var(--bal)} .v-atk{background:var(--atk)} .v-no{background:var(--no);color:#6a7480}
   .v-neu{background:var(--chip);color:var(--ink)}
@@ -563,6 +574,7 @@
     대부분 2026학년도 값만으로 판단해야 해요. 각 연도 칸의 큰 숫자는 그해 백분위이고,
     그 아래 작은 글자는 그해 정시 최종 경쟁률이에요(백분위가 미공개여도 경쟁률이 있으면 함께 표시해요).
     경쟁률이 전년보다 오르면 붉은 글자와 ▲, 내리면 푸른 글자와 ▼로 표시하고, —는 전년과 같다는 뜻이에요. 2023년과 전년 경쟁률이 없는 해에는 화살표 없이 회색으로 표시해요.
+    환산컷 칸 큰 숫자 옆 화살표도 같은 규칙이에요. 선택한 50%·70% 컷 기준으로 전년보다 오르면 붉은 ▲, 내리면 푸른 ▼, 같으면 —만 표시하고 차이 숫자는 적지 않아요. 2023년과 전년도 환산컷이 없는 해에는 화살표가 없어요. 성균관대·계명대·한양대처럼 연도마다 만점 척도가 바뀐 대학은 원값이 아니라 만점 대비 비율로 방향을 정해요.
     모집단위 옆 ‘사범’ = 사범계열 모집단위예요.
     모집단위 옆 ‘교)’ = 2027학년도 교직이수 개설학과(한국대학교육협의회 자료 기준)예요.
     계열선발 모집단위는 교직 개설학과를 포함하는 경우에도 표시했어요.
@@ -854,6 +866,24 @@ function gapInfo(r,cut,year){
   return {hc:hc,my:{v:myV,max:myMax,cutMax:cutMax,label:ms.label},ratio:ratio,pts:ratio*cutMax,band:band};
 }
 function bandOf(r,cut,year){ var g=gapInfo(r,cut,year); return g?g.band:null; }
+/* 환산컷 전년 대비 방향. 화살표만 표시하고 정도(차이 숫자)는 보여주지 않는다.
+   선택한 50%/70% 컷 기준으로 비교하고, 전년도 값이 없으면 화살표가 없다.
+   만점 척도가 바뀐 해(성균관 800→700, 계명 100→400, 한양 1000→900 등)는
+   원값이 아니라 만점 대비 비율로 방향을 정한다. */
+function hansanTrend(r,cut,year){
+  if(+year<=2023) return null;
+  var hc=hansanCut(r,cut,year), prev=hansanCut(r,cut,String(+year-1));
+  if(hc==null || prev==null) return null;
+  var ms=myScore(r);
+  var cm=cutMaxFor(r.uni,year,ms), pm=cutMaxFor(r.uni,String(+year-1),ms);
+  var d=(cm?hc/cm:hc)-(pm?prev/pm:prev);
+  if(d>1e-9) return {arrow:'▲',dir:'전년보다 상승',cls:' up'};
+  if(d<-1e-9) return {arrow:'▼',dir:'전년보다 하락',cls:' down'};
+  return {arrow:'—',dir:'전년과 같음',cls:' same'};
+}
+function hansanArrowHtml(t){
+  return t?'<span class="h-arr'+t.cls+'" role="img" aria-label="환산컷 '+t.dir+'">'+t.arrow+'</span>':'';
+}
 /* 선택 연도·컷의 백분위 값. 50% 컷 백분위는 2026만 공개돼 있다 */
 function pctVal(r,cut,year){
   year=year||'2026';
@@ -1057,13 +1087,13 @@ function renderMain(){
     /* 환산컷도 백분위처럼 2023~2026 연도별 열로 나열한다. 각 칸은 선택한 50%/70% 컷 값과
        내점수 차이. 구간 색과 강조 테두리는 기준 연도 열에만 칠하고, 다른 연도는 차이만 보여준다 */
     var hansanCells=['2023','2024','2025','2026'].map(function(hy,hi){
-      var hc=hansanCut(r,state.cut,hy), g=gapInfo(r,state.cut,hy);
+      var hc=hansanCut(r,state.cut,hy), g=gapInfo(r,state.cut,hy), t=hansanTrend(r,state.cut,hy);
       var hcls='val hansan'+(hi===0?' group-start':'')+(hy===state.year?' sel':'');
       var label=' data-label="'+hy+' 환산컷"';
       if(hc==null) return '<td class="'+hcls+'"'+label+'><span class="num none" title="'+hy+'년 환산컷이 공개되지 않아 구간 판정을 하지 않아요">미공개</span></td>';
-      if(r.nocmp) return '<td class="'+hcls+'"'+label+'><span class="num v-neu" title="실기 등 반영 방식이 달라 내 환산점수와 직접 비교할 수 없어요">'+fmtH(hc)+'<span class="comp-line">비교 불가</span></span></td>';
+      if(r.nocmp) return '<td class="'+hcls+'"'+label+'><span class="num v-neu" title="실기 등 반영 방식이 달라 내 환산점수와 직접 비교할 수 없어요'+(t?' · 환산컷 '+t.dir:'')+'"><span class="h-val">'+fmtH(hc)+hansanArrowHtml(t)+'</span><span class="comp-line">비교 불가</span></span></td>';
       var numCls=hy===state.year ? 'v-'+g.band : 'v-neu';
-      return '<td class="'+hcls+'"'+label+'><span class="num '+numCls+'" title="내 환산점수 '+fmtMy(g.my.v)+' / '+g.my.max+' · '+hy+'년 '+state.cut+'% 환산컷 '+fmtH(hc)+' / '+g.my.cutMax+' · 차이 '+fmtPts(g.pts)+'점 ('+fmtRatio(g.ratio)+') · '+BAND_LABEL[g.band]+(hy===state.year?' · 구간 판정 기준 열':'')+'">'+fmtH(hc)+'<span class="comp-line">차이 '+fmtPts(g.pts)+'</span></span></td>';
+      return '<td class="'+hcls+'"'+label+'><span class="num '+numCls+'" title="내 환산점수 '+fmtMy(g.my.v)+' / '+g.my.max+' · '+hy+'년 '+state.cut+'% 환산컷 '+fmtH(hc)+' / '+g.my.cutMax+' · 차이 '+fmtPts(g.pts)+'점 ('+fmtRatio(g.ratio)+') · '+BAND_LABEL[g.band]+(t?' · 환산컷 '+t.dir:'')+(hy===state.year?' · 구간 판정 기준 열':'')+'"><span class="h-val">'+fmtH(hc)+hansanArrowHtml(t)+'</span><span class="comp-line">차이 '+fmtPts(g.pts)+'</span></span></td>';
     }).join('');
     var inSlot = state.slots[r.g27]===r.i;
     var noQ27 = isNoQuota27(r), unconf27 = isUnconfirmed27(r);
