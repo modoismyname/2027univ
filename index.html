@@ -1245,18 +1245,18 @@ function renderSlots(){
         '<p>아직 비어 있어요.<br/>아래 후보에서 골라 담아보세요.</p>'+
         '<button type="button" data-goto="'+g+'">'+g+'군 후보 보기</button></div>';
     }
-    var r=ROWS[idx], g=gapInfo(r,state.simCut,state.simYear), hc=hansanCut(r,state.simCut,state.simYear), ms=myScore(r);
+    var r=ROWS[idx], gi=gapInfo(r,state.simCut,state.simYear), hc=hansanCut(r,state.simCut,state.simYear), ms=myScore(r);
     var years=[0,1,2,3].map(function(k){
       var v=cutVal(r,k,state.simCut);
       if(v==null) return '<div class="yr none"><small>'+(2023+k)+'</small><b>미공개</b></div>';
-      var cls=(k===+state.simYear-2023 && g) ? 'v-'+g.band : 'neu';
+      var cls=(k===+state.simYear-2023 && gi) ? 'v-'+gi.band : 'neu';
       return '<div class="yr '+cls+'"><small>'+(2023+k)+'</small><b>'+fmt(v)+'</b></div>';
     }).join('');
     var avg=avgOf(r,state.simCut);
     years+=avg==null
       ? '<div class="yr none"><small>평균</small><b>미공개</b></div>'
       : '<div class="yr neu"><small>평균 · '+avg.n+'년</small><b>'+avg.v.toFixed(1)+'</b></div>';
-    var badge=g?'<span class="badge b-'+g.band+'">'+state.simYear+' '+state.simCut+'% 환산컷 '+fmtH(hc)+' · 내점수 차이 '+fmtPts(g.pts)+' ('+fmtRatio(g.ratio)+') · '+BAND_LABEL[g.band]+'</span>'
+    var badge=gi?'<span class="badge b-'+gi.band+'">'+state.simYear+' '+state.simCut+'% 환산컷 '+fmtH(hc)+' · 내점수 차이 '+fmtPts(gi.pts)+' ('+fmtRatio(gi.ratio)+') · '+BAND_LABEL[gi.band]+'</span>'
                :'<span class="badge b-none">'+state.simYear+' '+state.simCut+'% 환산컷 '+(hc==null?'미공개':'비교 불가')+'</span>';
     if(isUnconfirmed27(r)) badge+='<span class="badge badge-warn">⚠ 2027 모집 미확인</span>';
     return '<div class="card slot"><div class="gun">'+g+'군 · '+r.cat+'전형</div>'+
