@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 정시 추천 조합 5가지</title>
+<style>
+:root{
+  --bg:#f3f5f8;--card:#fff;--ink:#18212e;--sub:#566274;--line:#dde3eb;--key:#1f4fa3;
+  --safe-bg:#dff0d6;--safe:#2b5a14;--fit-bg:#dbe9f8;--fit:#17477f;--try-bg:#f9dde3;--try:#8a1f3a;
+  --spark:#8a97a9;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12161c;--card:#1b212a;--ink:#e9edf3;--sub:#a3aebd;--line:#303947;--key:#8fb6f5;
+  --safe-bg:#24401a;--safe:#bfe3a8;--fit-bg:#1c3553;--fit:#b4d3f7;--try-bg:#4d1f2c;--try:#f6bccb;
+  --spark:#7d8a9c;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 56px}
+h1{font-size:30px;line-height:1.3;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;margin:40px 0 12px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.lead{color:var(--sub);font-size:16px}
+.score{display:flex;flex-wrap:wrap;gap:6px 28px;margin:20px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
+.score b{font-variant-numeric:tabular-nums}
+.score span{color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0 14px;font-size:14px;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.safe{background:var(--safe-bg);color:var(--safe)}
+.fit{background:var(--fit-bg);color:var(--fit)}
+.try{background:var(--try-bg);color:var(--try)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column}
+.card.best{grid-column:1/-1;border:2px solid var(--key)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pick{font-size:13px;font-weight:600;color:var(--key)}
+.why{color:var(--sub);font-size:15px;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.gun{font-size:14px;color:var(--sub);padding-top:2px}
+.name{font-size:16px;font-weight:600;line-height:1.45}
+.meta{font-size:14px;color:var(--sub)}
+.cuts{grid-column:2/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:300px;margin-top:2px;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+.cuts i{display:block;font-style:normal;color:var(--sub);font-size:13px}
+.net{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.net b{font-weight:600}
+@media (min-width:860px){
+  .best .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;border-top:1px solid var(--line);padding-top:4px}
+  .best .row{border-top:0}
+}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:14px;color:var(--sub);font-weight:600}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 8px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+@media (max-width:759px){.cards{grid-template-columns:minmax(0,1fr)}main{padding-top:24px}h1{font-size:25px}.card{padding:18px 16px}table{min-width:0;font-size:14px}th,td{padding:10px 8px}th:first-child,td:first-child{padding-left:14px}th{white-space:nowrap}}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#111;--sub:#444;--line:#bbb}
+  main{padding:0;max-width:none}.card,.wrap,tr{break-inside:avoid}h2{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>2027 정시 추천 조합 5가지</h1>
+  <p class="lead">가장 권하는 것은 1번입니다. 나군에서 국립대 경영을 거의 확보하고, 가군에서 경북대를 노립니다.</p>
+
+  <div class="score">
+    <div><span>국어</span> <b>86</b></div>
+    <div><span>수학</span> <b>78</b></div>
+    <div><span>동아시아사</span> <b>89</b></div>
+    <div><span>세계사</span> <b>68</b></div>
+    <div><span>영어</span> <b>2등급</b></div>
+    <div><span>한국사</span> <b>1등급</b></div>
+    <div><span>평균 백분위</span> <b>80.8</b></div>
+  </div>
+
+  <div class="legend">
+    <span class="tag safe">안정</span><span class="tag fit">적정</span><span class="tag try">도전</span>
+    <span>컷은 합격자 70% 등수의 평균 백분위, 여유는 내 점수가 작년 컷보다 높은 정도(추정)입니다. 음수면 컷보다 낮습니다.</span>
+  </div>
+
+  <section class="cards" id="cards" aria-label="추천 조합 카드"></section>
+
+  <h2>어떤 조합을 고를까</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>이런 경우라면</th><th>조합</th><th>마지막에 남는 곳</th></tr></thead>
+    <tbody>
+      <tr><td>학과보다 국립대 합격이 중요하다</td><td>1번</td><td>경상국립대 경영 (진주)</td></tr>
+      <tr><td>부산대에 꼭 가고 싶다</td><td>2번</td><td>계명대 경영 (대구)</td></tr>
+      <tr><td>법학이 목표다</td><td>3번</td><td>경상국립대 법학부 (진주)</td></tr>
+      <tr><td>대구에서 다녀야 한다</td><td>4번</td><td>계명대 경영 (대구)</td></tr>
+      <tr><td>경제·경영만 원한다</td><td>5번</td><td>경상국립대 경영 (진주)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>원서접수 마감</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>대학</th><th>접수 기간 (2027년)</th><th>메모</th></tr></thead>
+    <tbody>
+      <tr><td>경북대</td><td>1월 4일 ~ <b>6일 18시</b></td><td>가장 먼저 마감</td></tr>
+      <tr><td>동국대</td><td>1월 5일 ~ 7일 17시</td><td>농어촌 서류는 8일 우편 소인까지</td></tr>
+      <tr><td>한국외대</td><td>1월 5일 ~ 7일 17시</td><td>경북대 접수 결과를 본 뒤 결정 가능</td></tr>
+      <tr><td>부산대</td><td>1월 5일 ~ 7일 18시</td><td>최종 인원은 1월 4일 공개</td></tr>
+      <tr><td>경상국립대</td><td>1월 4일 ~ 7일 18시</td><td>모집군 다시 확인</td></tr>
+      <tr><td>계명대</td><td>확인 필요</td><td>입학처 요강 확인</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>접수 전에 확인할 것</h2>
+  <ul>
+    <li><b>안전망 대학에 실제로 다닐 생각이 있는지</b> 먼저 정합니다. 다닐 생각이 없는 안정 카드는 안전망이 아닙니다.</li>
+    <li>동국대 법학은 반드시 <b>농어촌학생 전형</b>으로 접수합니다. 일반전형은 작년 컷이 86입니다.</li>
+    <li>수시 이월이 반영된 최종 모집인원과 모집군을 각 대학 입학처에서 다시 확인합니다.</li>
+    <li>부산대 식품자원경제는 밀양캠퍼스인지 확인합니다. 한국외대 두 모집단위는 용인 글로벌캠퍼스입니다.</li>
+    <li>한국외대 경상대학은 작년 경쟁률이 12.7:1이었고 컷이 한 해에 11.5점 올라 변동이 큽니다.</li>
+  </ul>
+
+  <footer>2026년 12월 16일 기준. 여유는 2026학년도 결과로 추정한 값이라 3점 안팎 틀릴 수 있습니다. 4~8명을 뽑는 학과는 한두 명 차이로도 컷이 크게 움직입니다. 합격을 보장하는 자료가 아닙니다.</footer>
+</main>
+
+<script>
+const D={
+  knuF:["경북대 불어불문",["77.4","79","77.4","80"],"7명","+1~3","fit"],
+  knuG:["경북대 독어독문",["76.4","76.3","76.8","80"],"5명","0~+3","fit"],
+  knuE:["경북대 식품자원경제",["78.7","77","78.3","79"],"5명","-2~+1","try"],
+  gnuB:["경상국립대 경영",["69.8","67.8","68.2","69"],"30명","+11~13","safe"],
+  gnuL:["경상국립대 법학부",["–","–","66.3","66"],"20명","+16","safe"],
+  pnuG:["부산대 독어독문",["79.3","78.2","76.3","79"],"8명","+1~2","fit"],
+  pnuE:["부산대 식품자원경제",["73.8","75.7","72","76"],"8명","+4","fit"],
+  dguL:["동국대 법학 (농어촌전형)",["–","–","–","82"],"4명","-2~0","try"],
+  kmuB:["계명대 경영",["73.1","54.8","42.7","49"],"11명","+20 이상","safe"],
+  hufC:["한국외대(용인) Culture & Technology융합대학",["–","–","71","77"],"30명","+3","fit"],
+  hufB:["한국외대(용인) 경상대학 통합모집",["–","–","68.5","80"],"19명","+2~4","fit"]
+};
+const S=[
+  ["1. 국립대 확보","나군에서 국립대 경영을 잡고, 가군과 다군에서 노립니다.",["knuF","gnuB","hufC"],"경상국립대 경영 (진주)"],
+  ["2. 부산대 중심","부산대를 가군과 나군에서 두 번 노립니다.",["pnuG","pnuE","kmuB"],"계명대 경영 (대구)"],
+  ["3. 법학 중심","국립대 법학부를 확보하고 서울의 법학과에 도전합니다.",["gnuL","dguL","hufC"],"경상국립대 법학부 (진주)"],
+  ["4. 대구에서 다니기","세 장 모두 대구에 있는 대학입니다.",["knuF","knuG","kmuB"],"계명대 경영 (대구)"],
+  ["5. 상경계열 중심","경제와 경영으로만 채우고, 가군에서 경북대에 도전합니다.",["knuE","gnuB","hufB"],"경상국립대 경영 (진주)"]
+];
+const L={safe:"안정",fit:"적정",try:"도전"},Y=["23","24","25","26"],G=["가군","나군","다군"];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const box=document.getElementById("cards");
+S.forEach((s,i)=>{
+  const c=el("article","card"+(i?"":" best")),h=el("div","head");
+  h.append(el("h3","",s[0])); if(!i)h.append(el("span","pick","가장 추천"));
+  c.append(h,el("p","why",s[1]));
+  const rows=el("div","rows");
+  s[2].forEach((k,j)=>{
+    const [n,cut,q,m,t]=D[k],r=el("div","row"),b=el("div"),cs=el("div","cuts");
+    cut.forEach((v,y)=>{const x=el("span"),yy=el("i","",Y[y]+"년");x.append(yy,v);cs.append(x)});
+    b.append(el("div","name",n),el("div","meta","모집 "+q+", 여유 "+m));
+    r.append(el("div","gun",G[j]),b,el("span","tag "+t,L[t]),cs); rows.append(r);
+  });
+  const net=el("p","net","안전망: "); net.append(el("b","",s[3]));
+  c.append(rows,net); box.append(c);
+});
+</script>
+</body>
+</html>
