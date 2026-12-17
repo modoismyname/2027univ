@@ -130,6 +130,10 @@
   .seg{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
   .seg button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub);min-height:38px}
   .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  /* 지역 필터: 버튼이 7개라 한 줄을 통째로 쓰고, 좁은 화면에서는 seg 안에서 접힌다 */
+  .region-group{flex:1 1 100%}
+  .seg.region{flex-wrap:wrap;align-self:flex-start}
+  .seg.region button{padding:8px 11px;white-space:nowrap}
 
   .summary{margin:14px 2px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
   .summary b{color:var(--ink)}
@@ -453,6 +457,19 @@
           학교 목록은 서울 10곳(서강·성균관·한양·건국·동국·홍익·중앙·경희·한국외대·서울시립대), 지방거점국립대 9곳(강원·경북·경상국립·부산·전남·전북·제주·충남·충북대), 계명대에 국민대·숭실대·세종대·단국대학교(죽전)·명지대학교(서울)·상명대학교(서울)·국립부경대학교 추가 7곳을 더한 총 27곳이에요. 대학 선택칸에서 ‘추가 7곳’으로 따로 묶어 뒀어요. 인문계열 1,171개와 사범계열 302개, 총 1,473개 모집단위의 일반전형과 농어촌 전형을 담았어요. 서강대·경희대·서울시립대·명지대학교(서울)는 사범계열 모집단위가 없어요. 추가 7곳은 반영비율이 미확인이고, 교직이수 자료가 없어 ‘교)’ 표시를 붙이지 않았어요. 국립부경대학교는 2023~2025 백분위가 미공개라 2026 일반전형 값만 있어요. 모집단위 옆 작은 ‘사범’은 사범계열, ‘교)’는 2027학년도 교직이수 개설학과라는 표시예요.
         </div>
       </div>
+      <div class="fgroup region-group">
+        <label>지역 필터</label>
+        <div class="seg region" id="f-region" role="group" aria-label="지역 필터">
+          <button type="button" data-v="전체" class="on">전체</button>
+          <button type="button" data-v="서울경기">서울경기</button>
+          <button type="button" data-v="대구경북">대구경북</button>
+          <button type="button" data-v="부산경남">부산경남</button>
+          <button type="button" data-v="충청">충청</button>
+          <button type="button" data-v="전라">전라</button>
+          <button type="button" data-v="기타">기타</button>
+        </div>
+        <span class="cut-note">홍익 세종캠퍼스 행은 충청, 한국외대 글로벌캠퍼스(용인) 행은 서울경기로 분류해요</span>
+      </div>
       <div class="fgroup">
         <label>계열</label>
         <div class="seg" id="f-series">
@@ -555,6 +572,18 @@
             <button type="button" data-v="농어촌">농어촌</button>
           </div>
         </div>
+        <div class="fgroup region-group">
+          <label>지역 필터</label>
+          <div class="seg region" id="p-region" role="group" aria-label="후보 지역 필터">
+            <button type="button" data-v="전체" class="on">전체</button>
+            <button type="button" data-v="서울경기">서울경기</button>
+            <button type="button" data-v="대구경북">대구경북</button>
+            <button type="button" data-v="부산경남">부산경남</button>
+            <button type="button" data-v="충청">충청</button>
+            <button type="button" data-v="전라">전라</button>
+            <button type="button" data-v="기타">기타</button>
+          </div>
+        </div>
         <div class="fgroup">
           <label for="p-search">대학·모집단위 검색</label>
           <input class="search" id="p-search" type="search" placeholder="예: 부산, 경영" />
@@ -568,7 +597,7 @@
   </section>
 
   <p class="foot">
-    숫자는 대학어디가 기준 정시 평균백분위(인문·사범계열, 27개 대학, 총 1,473개 모집단위)예요. 기존 20곳에 국민대·숭실대·세종대·단국대학교(죽전)·명지대학교(서울)·상명대학교(서울) 추가 6곳 221개와 국립부경대학교 38개 모집단위를 더했어요. 계열 필터에서 인문 1,171개와 사범 302개를 따로 볼 수 있고, 서강대·경희대·서울시립대·명지대학교(서울)는 사범계열 모집단위가 없어요. 추가 6곳은 연도별 명칭 변형(예: 국민대 경영학부→경영학전공, 상명대 인문콘텐츠학부 접두사)을 최신 명칭으로 통합했고, 모집군은 2027학년도 기준으로 표시하며 직전 연도와 다르면 모집단위 아래에 이동을 적었어요. 세종대·단국대학교(죽전)은 2023~2025 입결 공개가 적어 대부분 2026 값만으로 판단해야 해요. 국립부경대학교는 2023~2025 백분위가 미공개(환산점수만 공개)라 2026 일반전형 50%·70% 컷만 있고, 농어촌 2027 모집인원은 전 모집단위 ‘미지정’이에요. 2027 목록에 없는 부경대 인문사회과학대학자유전공학부·경영대학자유전공학부·사회계열은 ‘모집 없음’으로 표시했어요.
+    숫자는 대학어디가 기준 정시 평균백분위(인문·사범계열, 27개 대학, 총 1,473개 모집단위)예요. 기존 20곳에 국민대·숭실대·세종대·단국대학교(죽전)·명지대학교(서울)·상명대학교(서울) 추가 6곳 221개와 국립부경대학교 38개 모집단위를 더했어요. 계열 필터에서 인문 1,171개와 사범 302개를 따로 볼 수 있고, 서강대·경희대·서울시립대·명지대학교(서울)는 사범계열 모집단위가 없어요. 지역 필터는 서울경기(서강·성균관·한양·건국·동국·홍익 서울·중앙·경희·한국외대·서울시립·국민·숭실·세종·단국 죽전·명지 서울·상명 서울)·대구경북(경북·계명)·부산경남(부산·경상국립·국립부경)·충청(충남·충북)·전라(전남·전북)·기타(강원·제주)로 나눴어요. 홍익대 세종캠퍼스 행은 충청, 한국외대 글로벌캠퍼스(용인) 행은 서울경기로 분류해요. 시뮬레이터 후보 고르기에도 같은 지역 필터가 있어요(추천 조합 프리셋은 그대로예요). 다만 시뮬레이터 제외 11곳 때문에 전라·기타는 후보가 없고, 충청 후보는 충남대와 홍익 세종캠퍼스 행만 남아요. 추가 6곳은 연도별 명칭 변형(예: 국민대 경영학부→경영학전공, 상명대 인문콘텐츠학부 접두사)을 최신 명칭으로 통합했고, 모집군은 2027학년도 기준으로 표시하며 직전 연도와 다르면 모집단위 아래에 이동을 적었어요. 세종대·단국대학교(죽전)은 2023~2025 입결 공개가 적어 대부분 2026 값만으로 판단해야 해요. 국립부경대학교는 2023~2025 백분위가 미공개(환산점수만 공개)라 2026 일반전형 50%·70% 컷만 있고, 농어촌 2027 모집인원은 전 모집단위 ‘미지정’이에요. 2027 목록에 없는 부경대 인문사회과학대학자유전공학부·경영대학자유전공학부·사회계열은 ‘모집 없음’으로 표시했어요.
     입결 기준에서 50% 컷을 고르면 2026 칸에 평균백분위 50% 컷이 표시돼요. 백분위 50% 컷은 2026학년도만 공개돼 있어 2023~2025 칸은 미공개이고, 추가 6곳(국민·숭실·세종·단국·명지·상명)도 2026 50% 컷을 넣었지만 공개된 모집단위만 있어요. 농어촌 50% 컷은 전형명에 농어촌이 든 행만 가져왔어요. 색상 구간·필터 개수·정렬은 선택한 연도·컷의 환산컷과 내 환산점수의 차이 기준이에요. 환산컷은 백분위처럼 2023~2026 연도별 열로 나열했어요. 각 환산컷 칸의 큰 숫자는 그해 선택한 50%·70% 컷 값, 아래 작은 숫자는 내 환산점수와의 차이(양수면 내점수가 컷보다 위)예요. 구간 판정·필터·정렬은 위에서 고른 기준 연도 열로 하고, 그 열은 테두리와 색으로 강조해요. 다른 연도 환산컷 칸은 차이만 보여주고 색은 칠하지 않아요. 연도마다 만점·척도가 다른 대학은 그해 척도로 맞춘 내점수와의 차이예요. 예를 들어 계명대학교 과거 환산컷은 평균백분위(100점) 척도라 내 평균백분위 80.8과 비교한 차이이고, 칸에 마우스를 올리면 그해 기준 내점수와 만점이 표시돼요. 안정은 차이 +0.5% 이상, 균형은 0~+0.5%, 공격은 -0.5~0%, 지원불가는 -0.5% 미만(모두 만점 대비 비율)이고, 기준 연도를 바꾸면 강조 열과 구간이, 50%·70% 컷을 바꾸면 모든 연도 환산컷·차이·구간이 함께 바뀌고, 백분위 칸은 선택한 연도 칸만 같은 구간 색으로 칠해요(50% 컷 백분위는 2026 칸만 공개돼 있어요). 평균 칸은 색 없이 표시해요. 과거 환산컷은 2023~2025학년도 입결에서 가져왔어요. 2025년은 50%·70% 컷이 함께 공개된 대학이 많지만 경희대·숭실대는 70% 컷만 있고, 2024년은 70% 컷만 공개돼 50% 컷을 고르면 전부 미공개이며, 2023년은 충북대만 50% 컷이 있어요. 중앙대·홍익대는 과거 환산컷이 없고, 서강대·명지대학교(서울)는 2025년만, 한양대는 2024·2025년만, 동국대는 2024년과 2025년 농어촌 일부만 있어요. 좁은 화면에서는 평균 칸을 숨기고, 모바일에서는 모집단위 아래에 백분위 네 해와 환산컷 네 해를 두 줄로 나눠 보여줘요. ‘평균’ 칸은 선택한 컷 기준 2023~2026 중 공개된 연도 값들의 평균이고, 아래 작은 글자는 평균에 들어간 연도 수예요. 그래서 50% 컷에서는 평균이 2026 값과 같아요.
     ‘미공개’는 대학이 그해 값을 공개하지 않은 경우예요. 농어촌 전형은 과거 연도 공개가 적어
     대부분 2026학년도 값만으로 판단해야 해요. 각 연도 칸의 큰 숫자는 그해 백분위이고,
@@ -749,11 +778,34 @@ var GYOJIK = {};
 GYOJIK_RAW.forEach(function(x){ GYOJIK[UNIS[x[0]]+'|'+(x[1]?'농어촌':'일반')+'|'+x[2]]=x[3]; });
 ROWS.forEach(function(r){ r.gyo=GYOJIK[r.uni+'|'+r.cat+'|'+r.unit]||null; });
 
+/* 지역 필터 분류(27곳 전 대학 매핑).
+   서울경기: 서강·성균관·한양·건국·동국·홍익(서울)·중앙·경희·한국외대·서울시립·국민·숭실·세종·단국(죽전)·명지(서울)·상명(서울)
+   대구경북: 경북·계명 / 부산경남: 부산·경상국립·국립부경 / 충청: 충남·충북 / 전라: 전남·전북 / 기타: 강원·제주
+   캠퍼스 예외: 홍익대 세종캠퍼스 행(모집군 '세종 다군')은 충청,
+   한국외대 글로벌캠퍼스(용인) 행(모집군 '글로벌 가·나·다군')은 서울경기 */
+var REGION_OF = {
+  '서강대학교':'서울경기','성균관대학교':'서울경기','한양대학교':'서울경기','건국대학교':'서울경기',
+  '동국대학교':'서울경기','홍익대학교':'서울경기','중앙대학교':'서울경기','경희대학교':'서울경기',
+  '한국외국어대학교':'서울경기','서울시립대학교':'서울경기','국민대학교':'서울경기','숭실대학교':'서울경기',
+  '세종대학교':'서울경기','단국대학교(죽전)':'서울경기','명지대학교(서울)':'서울경기','상명대학교(서울)':'서울경기',
+  '경북대학교':'대구경북','계명대학교':'대구경북',
+  '부산대학교':'부산경남','경상국립대학교':'부산경남','국립부경대학교':'부산경남',
+  '충남대학교':'충청','충북대학교':'충청',
+  '전남대학교':'전라','전북대학교':'전라',
+  '강원대학교':'기타','제주대학교':'기타'
+};
+function regionOf(r){
+  if(r.uni==='홍익대학교' && (r.gun.indexOf('세종')===0 || r.unit.indexOf('세종캠퍼스')>=0)) return '충청';
+  if(r.uni==='한국외국어대학교' && r.gun.indexOf('글로벌')===0) return '서울경기';
+  return REGION_OF[r.uni]||'기타';
+}
+ROWS.forEach(function(r){ r.region=regionOf(r); });
+
 var state = {
   tab:'main', cut:'70', simCut:'70', year:'2026', simYear:'2026',
-  fUni:'전체', fSeries:'전체', fCat:'전체', fGun:'전체', fSearch:'', fSort:'low', fBand:null,
+  fUni:'전체', fRegion:'전체', fSeries:'전체', fCat:'전체', fGun:'전체', fSearch:'', fSort:'low', fBand:null,
   slots:{'가':null,'나':null,'다':null},
-  pickGun:'가', pickCat:'전체', pickSearch:'', hideNo:false, candLimit:60
+  pickGun:'가', pickCat:'전체', pickRegion:'전체', pickSearch:'', hideNo:false, candLimit:60
 };
 
 function $(id){return document.getElementById(id)}
@@ -994,6 +1046,7 @@ function filteredMain(){
   var q=state.fSearch.trim();
   var list=ROWS.filter(function(r){
     if(state.fUni!=='전체' && r.uni!==state.fUni) return false;
+    if(state.fRegion!=='전체' && r.region!==state.fRegion) return false;
     if(state.fSeries!=='전체' && r.series!==state.fSeries) return false;
     if(state.fCat!=='전체' && r.cat!==state.fCat) return false;
     if(state.fGun!=='전체' && r.g!==state.fGun) return false;
@@ -1025,6 +1078,7 @@ function renderMain(){
   var base=ROWS.filter(function(r){
     var q=state.fSearch.trim();
     if(state.fUni!=='전체' && r.uni!==state.fUni) return false;
+    if(state.fRegion!=='전체' && r.region!==state.fRegion) return false;
     if(state.fSeries!=='전체' && r.series!==state.fSeries) return false;
     if(state.fCat!=='전체' && r.cat!==state.fCat) return false;
     if(state.fGun!=='전체' && r.g!==state.fGun) return false;
@@ -1041,7 +1095,9 @@ function renderMain(){
   var seriesNote = state.fSeries==='전체'
     ? '인문 '+ROWS.filter(function(r){return !r.sabeom}).length+'개 · 사범 '+ROWS.filter(function(r){return r.sabeom}).length+'개'
     : state.fSeries+'계열';
-  $('main-summary').innerHTML='<span><b>'+list.length+'개</b> 모집단위 · '+seriesNote+' · '+state.year+' '+state.cut+'% 환산컷 기준</span>'+chips+
+  $('main-summary').innerHTML='<span><b>'+list.length+'개</b> 모집단위 · '+seriesNote+
+    (state.fRegion!=='전체'?' · 지역 필터 '+state.fRegion:'')+
+    ' · '+state.year+' '+state.cut+'% 환산컷 기준</span>'+chips+
     (state.fBand?'<span>색상을 다시 누르면 전체 보기</span>':'<span>색상을 누르면 그 구간만 봐요</span>');
   Array.prototype.forEach.call($('main-summary').querySelectorAll('[data-band]'),function(el){
     el.addEventListener('click',function(){
@@ -1325,6 +1381,7 @@ function candidates(){
     if(isNoQuota27(r) || isSimExcluded(r)) return false;
     if(r.g27!==state.pickGun) return false;
     if(state.pickCat!=='전체' && r.cat!==state.pickCat) return false;
+    if(state.pickRegion!=='전체' && r.region!==state.pickRegion) return false;
     if(!matchesSearch(r,q)) return false;
     if(state.hideNo && bandOf(r,state.simCut,state.simYear)==='no') return false;
     return true;
@@ -1341,7 +1398,9 @@ function candidates(){
 
 function renderCandidates(){
   var list=candidates();
-  $('pick-summary').innerHTML='<span>'+state.pickGun+'군 후보 <b>'+list.length+'개</b> · '+state.simYear+' '+state.simCut+'% 환산컷 · 내 환산점수와의 차이에 가까운 순</span>'+
+  $('pick-summary').innerHTML='<span>'+state.pickGun+'군 후보 <b>'+list.length+'개</b>'+
+    (state.pickRegion!=='전체'?' · 지역 필터 '+state.pickRegion:'')+
+    ' · '+state.simYear+' '+state.simCut+'% 환산컷 · 내 환산점수와의 차이에 가까운 순</span>'+
     '<span>인문·사범계열 모두 포함해요 · 국민·숭실·세종·단국·상명·명지·제주·충북·전남·전북·강원대는 시뮬레이터에서 제외했어요 · 2027 모집 0명·모집 없음도 제외했어요 · ⚠ 미확인은 요강 확인이 필요해요</span>';
   var shown=list.slice(0,state.candLimit);
   $('cand-list').innerHTML=shown.length?shown.map(function(r){
@@ -1358,7 +1417,7 @@ function renderCandidates(){
       '<span class="c-sub" style="display:block">'+esc(subLine(r,false,true))+'</span>'+
       '<span class="ratio-line" style="display:block">'+esc(ratioLabel(r))+'반영 '+esc(ratioShort(r))+' · 내 환산점수 '+(myScore(r)?fmtMy(myScore(r).v)+' / '+myScore(r).max:'-')+'</span>'+
       '</span>'+val+'</button>';
-  }).join(''):'<div class="empty">조건에 맞는 후보가 없어요.</div>';
+  }).join(''):'<div class="empty">조건에 맞는 후보가 없어요.<br/>지역·전형 필터를 바꿔보세요.</div>';
   $('cand-more').hidden=list.length<=state.candLimit;
   Array.prototype.forEach.call($('cand-list').querySelectorAll('[data-cand]'),function(el){
     el.addEventListener('click',function(){
@@ -1476,6 +1535,7 @@ segWire('f-year',function(v){state.year=v;renderMain();toast('구간 기준을 '
 segWire('s-year',function(v){state.simYear=v;renderLegend();renderSim();toast('시뮬레이터를 '+v+'년 환산컷 기준으로 바꿨어요')});
 segWire('f-cut',function(v){state.cut=v;renderMain();toast('메인 표를 '+state.year+' '+v+'% 환산컷 기준으로 바꿨어요')});
 segWire('s-cut',function(v){state.simCut=v;renderLegend();renderSim();toast('시뮬레이터를 '+state.simYear+' '+v+'% 환산컷 기준으로 바꿨어요')});
+segWire('f-region',function(v){state.fRegion=v;renderMain()});
 segWire('f-series',function(v){state.fSeries=v;renderMain()});
 segWire('f-cat',function(v){state.fCat=v;renderMain()});
 segWire('f-gun',function(v){state.fGun=v;renderMain()});
@@ -1483,6 +1543,7 @@ $('f-search').addEventListener('input',function(){state.fSearch=this.value;rende
 $('f-sort').addEventListener('change',function(){state.fSort=this.value;renderMain()});
 segWire('p-gun',function(v){state.pickGun=v;state.candLimit=60;renderCandidates()});
 segWire('p-cat',function(v){state.pickCat=v;state.candLimit=60;renderCandidates()});
+segWire('p-region',function(v){state.pickRegion=v;state.candLimit=60;renderCandidates()});
 $('p-search').addEventListener('input',function(){state.pickSearch=this.value;state.candLimit=60;renderCandidates()});
 $('p-hideno').addEventListener('change',function(){state.hideNo=this.checked;state.candLimit=60;renderCandidates()});
 $('cand-more').addEventListener('click',function(){state.candLimit+=60;renderCandidates()});
