@@ -754,7 +754,7 @@
       <span class="share-opt-desc" id="share-image-desc">목록을 PNG 이미지로 만들어 공유하거나 저장해요.</span>
     </button>
   </div>
-  <p class="share-note">한 줄 형식은 학교 - 학과 - 군 - 전형 - 2027 모집인원 - 진로예요.</p>
+  <p class="share-note">한 줄 형식은 학교 - 학과 - 군 - 전형 - 2027 모집인원 - 진로예요. 이미지는 각 행 배경색으로 안정·균형·공격·지원불가 구간을 표시해요(미공개는 흰색).</p>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1700,7 +1700,7 @@ function shareData(){
     var filled=['가','나','다'].map(function(g){return state.slots[g]==null?null:ROWS[state.slots[g]]})
       .filter(function(r){return r});
     if(filled.length){
-      return {rows:filled, scope:'시뮬레이터 조합',
+      return {rows:filled, scope:'시뮬레이터 조합', year:state.simYear, cut:state.simCut,
         cond:'가·나·다군 슬롯에 담은 조합 · '+state.simYear+' '+state.simCut+'% 환산컷 기준'};
     }
     var parts=[state.pickGun+'군 후보'];
@@ -1712,7 +1712,7 @@ function shareData(){
     if(state.hideNo) parts.push('지원불가 숨김');
     parts.push(state.simYear+' '+state.simCut+'% 환산컷 기준');
     parts.push(state.pickSort==='quota'?'2027 모집인원 많은순':'내 환산점수 차이 가까운순');
-    return {rows:candidates(), scope:'시뮬레이터 후보 목록', cond:parts.join(' · ')};
+    return {rows:candidates(), scope:'시뮬레이터 후보 목록', year:state.simYear, cut:state.simCut, cond:parts.join(' · ')};
   }
   var mp=[];
   if(state.fUni!=='전체') mp.push(state.fUni);
@@ -1728,7 +1728,7 @@ function shareData(){
   mp.push(state.year+' '+state.cut+'% 환산컷 기준');
   mp.push({'low':'환산컷 차이 큰순','high':'환산컷 차이 작은순','name':'모집단위 이름순',
     'comp':'2026 경쟁률 높은순','quota':'2027 모집인원 많은순'}[state.fSort]||'');
-  return {rows:filteredMain(), scope:'메인 표 목록', cond:mp.join(' · ')};
+  return {rows:filteredMain(), scope:'메인 표 목록', year:state.year, cut:state.cut, cond:mp.join(' · ')};
 }
 function shareTextContent(data){
   var lines=['정시 모집단위 목록 · '+data.scope+' ('+shareDateStr()+')',
@@ -1764,8 +1764,14 @@ function wrapCanvasText(ctx,text,maxWidth){
   if(cur) lines.push(cur);
   return lines.length?lines:[''];
 }
+/* 이미지 행 배경색: 페이지 표 구간 색상(--safe/--bal/--atk/--no)과 동일하게 맞춘다.
+   이미지는 항상 흰 바탕이라 라이트 모드 색을 쓴다. 미공개·비교 불가는 흰색(무색). */
+var SHARE_BAND_BG={safe:'#cdeeb4',bal:'#bfe0f5',atk:'#ffc9d9',no:'#e2e2e7',none:'#ffffff'};
+var SHARE_BAND_ORDER=['safe','bal','atk','no','none'];
+function shareBandLabel(b){ return b==='none'?'미공개':BAND_LABEL[b]; }
 function buildShareImage(data){
   var rows=data.rows.slice(0,SHARE_IMAGE_MAX);
+  var bandYear=data.year||state.year, bandCut=data.cut||state.cut;
   var truncated=data.rows.length>rows.length;
   var W=1080, PAD=52, FONT='"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif';
   var measure=document.createElement('canvas').getContext('2d');
@@ -1779,9 +1785,11 @@ function buildShareImage(data){
       r.g27+'군'+(r.g27!==r.g?' (2027 이동)':'')+' · '+r.cat+'전형 · 2027 모집 '+
       q27WarnPrefix(r)+q27Text(r)+(isUnconfirmed27(r)?' (요강 확인 필요)':'')+
       ' · 진로 '+r.career.map(careerLabel).join('·'),W-PAD*2-64);
-    return {main:main,sub:sub,h:main.length*37+sub.length*33+24};
+    return {main:main,sub:sub,h:main.length*37+sub.length*33+24,
+      band:bandOf(r,bandCut,bandYear)||'none'};
   });
-  var headerH=118, metaH=metaLines.length*34+58;
+  /* 제목 아래 범례 한 줄(배경색 기준 연도·컷 + 구간 색상)을 위한 높이 */
+  var headerH=118, metaH=metaLines.length*34+100;
   var rowsH=rowLines.reduce(function(s,x){return s+x.h},0);
   measure.font='700 24px '+FONT;
   var truncLines=truncated?wrapCanvasText(measure,
@@ -1803,15 +1811,41 @@ function buildShareImage(data){
   var y=headerH+42;
   ctx.fillStyle='#5b6b7c'; ctx.font='600 25px '+FONT;
   metaLines.forEach(function(line){ ctx.fillText(line,PAD,y); y+=34; });
-  y+=16;
+  /* 범례: 배경색이 어느 연도·컷 기준인지와 구간별 색을 함께 보여준다 */
+  y+=12;
+  var legendX=PAD, legendTop=y;
+  ctx.font='700 23px '+FONT; ctx.fillStyle='#3f4f61';
+  var legendTitle='배경색 · '+bandYear+' '+bandCut+'% 환산컷 기준';
+  ctx.fillText(legendTitle,legendX,legendTop+24);
+  legendX+=ctx.measureText(legendTitle).width+22;
+  ctx.font='700 23px '+FONT;
+  SHARE_BAND_ORDER.forEach(function(b){
+    ctx.fillStyle=SHARE_BAND_BG[b];
+    if(ctx.roundRect){
+      ctx.beginPath(); ctx.roundRect(legendX,legendTop+2,30,24,6); ctx.fill();
+      if(b==='none'){ ctx.strokeStyle='#b9c4d1'; ctx.lineWidth=2; ctx.stroke(); }
+    } else {
+      ctx.fillRect(legendX,legendTop+2,30,24);
+      if(b==='none'){ ctx.strokeStyle='#b9c4d1'; ctx.lineWidth=2; ctx.strokeRect(legendX+1,legendTop+3,28,22); }
+    }
+    legendX+=38;
+    ctx.fillStyle='#22303f';
+    ctx.fillText(shareBandLabel(b),legendX,legendTop+24);
+    legendX+=ctx.measureText(shareBandLabel(b)).width+20;
+  });
+  y+=46;
   rowLines.forEach(function(rl,idx){
-    if(idx%2===0){ ctx.fillStyle='#f4f6f9'; ctx.fillRect(0,y,W,rl.h); }
-    ctx.fillStyle='#b7791f'; ctx.font='800 24px '+FONT;
+    /* 행 전체 배경을 구간 색으로 깐다(미공개는 흰색) */
+    ctx.fillStyle=SHARE_BAND_BG[rl.band]; ctx.fillRect(0,y,W,rl.h);
+    /* 같은 색 행이 이어져도 구분되도록 아래쪽에 흰 구분선을 긋는다 */
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,y+rl.h-2,W,2);
+    ctx.fillStyle=rl.band==='none'?'#b7791f':'#8a5a12'; ctx.font='800 24px '+FONT;
     ctx.fillText(String(idx+1),PAD,y+38);
     var ty=y+38;
     ctx.fillStyle='#17222e'; ctx.font='700 28px '+FONT;
     rl.main.forEach(function(line){ ctx.fillText(line,PAD+64,ty); ty+=37; });
-    ctx.fillStyle='#5b6b7c'; ctx.font='600 24px '+FONT;
+    /* 파스텔 배경 위에서도 읽히도록 보조 글자는 흰 바탕보다 진하게 */
+    ctx.fillStyle=rl.band==='none'?'#5b6b7c':'#3f4f61'; ctx.font='600 24px '+FONT;
     rl.sub.forEach(function(line){ ctx.fillText(line,PAD+64,ty); ty+=33; });
     y+=rl.h;
   });
