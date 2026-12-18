@@ -138,6 +138,17 @@
   .seg.group{flex-wrap:wrap;align-self:flex-start}
   .seg.group button{padding:8px 11px;white-space:nowrap}
   .seg-count{font-size:11.5px;font-weight:700;color:var(--sub);margin-left:2px}
+  /* 진로 필터: 버튼 6개라 한 줄을 통째로 쓰고, 좁은 화면에서는 seg 안에서 접힌다 */
+  .career-group{flex:1 1 100%}
+  .seg.career{flex-wrap:wrap;align-self:flex-start}
+  .seg.career button{padding:8px 11px;white-space:nowrap}
+  .seg.career button.on{background:var(--navy);color:var(--navy-ink)}
+  .seg.career button.on .seg-count{color:inherit;opacity:.75}
+  /* 모집단위 아래 진로 태그 */
+  .career-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .career-tag{font-size:10.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);
+    border-radius:999px;padding:1px 7px;background:var(--chip);line-height:1.5;white-space:nowrap}
+  .career-tag.on{color:var(--navy-ink);background:var(--navy);border-color:var(--navy)}
   .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
   .summary{margin:14px 2px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
@@ -486,6 +497,18 @@
         <span class="cut-note">국공립대 13곳(국립 12곳·서울시립대 공립) · 사립대 16곳</span>
         <span class="cut-note">등록금 전액지원은 지방 국립대 12곳(서울시립대 제외) · 2027학년도 신입생 · 국가장학금 신청 필수 · 의·치·한·약·수의 계열 제외</span>
       </div>
+      <div class="fgroup career-group">
+        <label>진로 필터</label>
+        <div class="seg career" id="f-career" role="group" aria-label=" 진로 필터 (복수 선택 가능)">
+        <button type="button" data-v="전체" class="on" aria-pressed="true">전체 <span class="seg-count" data-cnt="전체"></span></button>
+        <button type="button" data-v="창업" aria-pressed="false">창업 <span class="seg-count" data-cnt="창업"></span></button>
+        <button type="button" data-v="사기업" aria-pressed="false">사기업 <span class="seg-count" data-cnt="사기업"></span></button>
+        <button type="button" data-v="공기업·공무원" aria-pressed="false">공기업·공무원 <span class="seg-count" data-cnt="공기업·공무원"></span></button>
+        <button type="button" data-v="학교" aria-pressed="false">학교(교사) <span class="seg-count" data-cnt="학교"></span></button>
+        <button type="button" data-v="연구" aria-pressed="false">연구 <span class="seg-count" data-cnt="연구"></span></button>
+        </div>
+        <span class="cut-note">진로 분류는 학과명 기준 추정이며 복수 선택 가능해요. 한 학과에 여러 진로 태그가 붙을 수 있고, 고른 진로 중 하나라도 해당하면 보여줘요. 학교(교사)는 사범계열과 교직이수 개설학과(교) 표시)를 포함해요</span>
+      </div>
       <div class="fgroup">
         <label>계열</label>
         <div class="seg" id="f-series">
@@ -611,6 +634,18 @@
           </div>
           <span class="cut-note">등록금 전액지원은 지방 국립대 12곳(서울시립대 제외) · 2027학년도 신입생 · 국가장학금 신청 필수 · 의·치·한·약·수의 계열 제외</span>
         </div>
+        <div class="fgroup career-group">
+          <label>진로 필터</label>
+          <div class="seg career" id="p-career" role="group" aria-label="후보 진로 필터 (복수 선택 가능)">
+          <button type="button" data-v="전체" class="on" aria-pressed="true">전체 <span class="seg-count" data-cnt="전체"></span></button>
+          <button type="button" data-v="창업" aria-pressed="false">창업 <span class="seg-count" data-cnt="창업"></span></button>
+          <button type="button" data-v="사기업" aria-pressed="false">사기업 <span class="seg-count" data-cnt="사기업"></span></button>
+          <button type="button" data-v="공기업·공무원" aria-pressed="false">공기업·공무원 <span class="seg-count" data-cnt="공기업·공무원"></span></button>
+          <button type="button" data-v="학교" aria-pressed="false">학교(교사) <span class="seg-count" data-cnt="학교"></span></button>
+          <button type="button" data-v="연구" aria-pressed="false">연구 <span class="seg-count" data-cnt="연구"></span></button>
+          </div>
+          <span class="cut-note">진로 분류는 학과명 기준 추정이며 복수 선택 가능해요. 한 학과에 여러 진로 태그가 붙을 수 있고, 고른 진로 중 하나라도 해당하면 보여줘요. 학교(교사)는 사범계열과 교직이수 개설학과(교) 표시)를 포함해요</span>
+        </div>
         <div class="fgroup">
           <label for="p-search">대학·모집단위 검색</label>
           <input class="search" id="p-search" type="search" placeholder="예: 부산, 경영" />
@@ -631,7 +666,7 @@
   </section>
 
   <p class="foot">
-    숫자는 대학어디가 기준 정시 평균백분위(인문·사범계열, 29개 대학, 총 1,617개 모집단위)예요. 기존 20곳에 국민대·숭실대·세종대·단국대학교(죽전)·명지대학교(서울)·상명대학교(서울) 추가 6곳 221개와 국립부경대학교 38개 모집단위를 더했고, 공식 모집요강 대조로 누락됐던 22개 모집단위를 새로 넣었으며, 국립공주대학교 90개(일반·농어촌 각 45개)와 국립한국교통대학교 32개(각 16개)를 더했어요. 계열 필터에서 인문 1,264개와 사범 353개를 따로 볼 수 있고, 서강대·경희대·서울시립대·명지대학교(서울)는 사범계열 모집단위가 없어요. 지역 필터는 서울경기 716곳(서강·성균관·한양·건국·동국·홍익 서울·중앙·경희·한국외대·서울시립·국민·숭실·세종·단국 죽전·명지 서울·상명 서울)·대구경북 178곳(경북·계명)·부산경남 180곳(부산·경상국립·국립부경)·충청 275곳(충남·충북·국립공주·국립한국교통)·전라 142곳(전남·전북)·기타 126곳(강원·제주)으로 나눴어요. 홍익대 세종캠퍼스 행은 충청, 한국외대 글로벌캠퍼스(용인) 행은 서울경기로 분류해요. 그룹 필터는 국공립대 839개(국립 12곳·서울시립대 공립, 총 13곳)와 사립대 778개(16곳), 그리고 지방 국립대 등록금 전액지원 대상인 국립 12곳만 추리는 등록금 전액지원 810개(서울시립대 제외)로 나눴고, 시뮬레이터 후보 고르기에도 같은 그룹 필터가 있어요(후보 버튼 숫자는 시뮬레이터 제외 대학과 2027 모집 0명·모집 없음을 뺀 후보 풀 기준이에요). 등록금 전액지원은 2027학년도 신입생 대상이고 국가장학금 신청이 필수이며, 의·치·한·약·수의 계열은 제외돼요. 시뮬레이터 후보 고르기에도 같은 지역 필터가 있어요(추천 조합 프리셋은 그대로예요). 다만 시뮬레이터 제외 11곳 때문에 전라·기타는 후보가 없고, 충청 후보는 충남대·국립공주대·국립한국교통대와 홍익 세종캠퍼스 행이 남아요. 추가 6곳은 연도별 명칭 변형(예: 국민대 경영학부→경영학전공, 상명대 인문콘텐츠학부 접두사)을 최신 명칭으로 통합했고, 모집군은 2027학년도 기준으로 표시하며 직전 연도와 다르면 모집단위 아래에 이동을 적었어요. 세종대·단국대학교(죽전)은 2023~2025 입결 공개가 적어 대부분 2026 값만으로 판단해야 해요. 국립부경대학교는 2023~2025 백분위가 미공개(환산점수만 공개)라 2026 일반전형 50%·70% 컷만 있고, 농어촌 2027 모집인원은 전 모집단위 ‘미지정’이에요. 2027 목록에 없는 부경대 인문사회과학대학자유전공학부·경영대학자유전공학부·사회계열은 ‘모집 없음’으로 표시했어요. 국립공주대학교는 사범 23개·인문 22개 모집단위(예산캠퍼스 6곳 포함)로, 평균백분위는 2026학년도만 공개돼 2023~2025 칸은 미공개이고 환산컷·경쟁률은 입학처 최종등록자 기준으로 넣었어요. 모집군은 2026학년도부터 가군(자율전공학부는 나군)이고 2023~2025학년도에는 대부분 나군 모집이었어요. 2027 일반전형 상당수 모집단위는 수시 미충원 이월 때만 모집해 ‘미지정’이에요. 국립한국교통대학교는 인문 14개·사범 2개 모집단위(의왕·증평캠퍼스 포함)로, 2023학년도에는 학부 단위 모집이라 명칭이 일치하는 단위만 2023 값을 연결했고 나머지는 미공개로 뒀어요. 2024~2025학년도 백분위는 미공개(환산컷만 공개)예요.
+    숫자는 대학어디가 기준 정시 평균백분위(인문·사범계열, 29개 대학, 총 1,617개 모집단위)예요. 기존 20곳에 국민대·숭실대·세종대·단국대학교(죽전)·명지대학교(서울)·상명대학교(서울) 추가 6곳 221개와 국립부경대학교 38개 모집단위를 더했고, 공식 모집요강 대조로 누락됐던 22개 모집단위를 새로 넣었으며, 국립공주대학교 90개(일반·농어촌 각 45개)와 국립한국교통대학교 32개(각 16개)를 더했어요. 계열 필터에서 인문 1,264개와 사범 353개를 따로 볼 수 있고, 서강대·경희대·서울시립대·명지대학교(서울)는 사범계열 모집단위가 없어요. 지역 필터는 서울경기 716곳(서강·성균관·한양·건국·동국·홍익 서울·중앙·경희·한국외대·서울시립·국민·숭실·세종·단국 죽전·명지 서울·상명 서울)·대구경북 178곳(경북·계명)·부산경남 180곳(부산·경상국립·국립부경)·충청 275곳(충남·충북·국립공주·국립한국교통)·전라 142곳(전남·전북)·기타 126곳(강원·제주)으로 나눴어요. 홍익대 세종캠퍼스 행은 충청, 한국외대 글로벌캠퍼스(용인) 행은 서울경기로 분류해요. 그룹 필터는 국공립대 839개(국립 12곳·서울시립대 공립, 총 13곳)와 사립대 778개(16곳), 그리고 지방 국립대 등록금 전액지원 대상인 국립 12곳만 추리는 등록금 전액지원 810개(서울시립대 제외)로 나눴고, 시뮬레이터 후보 고르기에도 같은 그룹 필터가 있어요(후보 버튼 숫자는 시뮬레이터 제외 대학과 2027 모집 0명·모집 없음을 뺀 후보 풀 기준이에요). 등록금 전액지원은 2027학년도 신입생 대상이고 국가장학금 신청이 필수이며, 의·치·한·약·수의 계열은 제외돼요. 진로 필터(창업·사기업·공기업·공무원·학교(교사)·연구)는 모집단위명과 계열·교직이수 표시를 기준으로 규칙 분류한 추정이라 실제 진로와 다를 수 있어요. 한 학과에 여러 진로 태그가 붙을 수 있어 진로별 행 수 합계는 전체 모집단위 수보다 크고, 진로를 복수 선택하면 그중 하나라도 해당하는 학과를 보여줘요. 학교(교사)는 사범계열 전체와 교직이수 개설학과(교) 표시)를 포함하고, 시뮬레이터 후보 진로 버튼 숫자는 후보 풀 기준이에요. 시뮬레이터 후보 고르기에도 같은 지역 필터가 있어요(추천 조합 프리셋은 그대로예요). 다만 시뮬레이터 제외 11곳 때문에 전라·기타는 후보가 없고, 충청 후보는 충남대·국립공주대·국립한국교통대와 홍익 세종캠퍼스 행이 남아요. 추가 6곳은 연도별 명칭 변형(예: 국민대 경영학부→경영학전공, 상명대 인문콘텐츠학부 접두사)을 최신 명칭으로 통합했고, 모집군은 2027학년도 기준으로 표시하며 직전 연도와 다르면 모집단위 아래에 이동을 적었어요. 세종대·단국대학교(죽전)은 2023~2025 입결 공개가 적어 대부분 2026 값만으로 판단해야 해요. 국립부경대학교는 2023~2025 백분위가 미공개(환산점수만 공개)라 2026 일반전형 50%·70% 컷만 있고, 농어촌 2027 모집인원은 전 모집단위 ‘미지정’이에요. 2027 목록에 없는 부경대 인문사회과학대학자유전공학부·경영대학자유전공학부·사회계열은 ‘모집 없음’으로 표시했어요. 국립공주대학교는 사범 23개·인문 22개 모집단위(예산캠퍼스 6곳 포함)로, 평균백분위는 2026학년도만 공개돼 2023~2025 칸은 미공개이고 환산컷·경쟁률은 입학처 최종등록자 기준으로 넣었어요. 모집군은 2026학년도부터 가군(자율전공학부는 나군)이고 2023~2025학년도에는 대부분 나군 모집이었어요. 2027 일반전형 상당수 모집단위는 수시 미충원 이월 때만 모집해 ‘미지정’이에요. 국립한국교통대학교는 인문 14개·사범 2개 모집단위(의왕·증평캠퍼스 포함)로, 2023학년도에는 학부 단위 모집이라 명칭이 일치하는 단위만 2023 값을 연결했고 나머지는 미공개로 뒀어요. 2024~2025학년도 백분위는 미공개(환산컷만 공개)예요.
     입결 기준에서 50% 컷을 고르면 2026 칸에 평균백분위 50% 컷이 표시돼요. 백분위 50% 컷은 2026학년도만 공개돼 있어 2023~2025 칸은 미공개이고, 추가 6곳(국민·숭실·세종·단국·명지·상명)도 2026 50% 컷을 넣었지만 공개된 모집단위만 있어요. 농어촌 50% 컷은 전형명에 농어촌이 든 행만 가져왔어요. 색상 구간·필터 개수·정렬은 선택한 연도·컷의 환산컷과 내 환산점수의 차이 기준이에요. 환산컷은 백분위처럼 2023~2026 연도별 열로 나열했어요. 각 환산컷 칸의 큰 숫자는 그해 선택한 50%·70% 컷 값, 아래 작은 숫자는 내 환산점수와의 차이(양수면 내점수가 컷보다 위)예요. 구간 판정·필터·정렬은 위에서 고른 기준 연도 열로 하고, 그 열은 테두리와 색으로 강조해요. 다른 연도 환산컷 칸은 차이만 보여주고 색은 칠하지 않아요. 연도마다 만점·척도가 다른 대학은 그해 척도로 맞춘 내점수와의 차이예요. 예를 들어 계명대학교 과거 환산컷은 평균백분위(100점) 척도라 내 평균백분위 80.8과 비교한 차이이고, 칸에 마우스를 올리면 그해 기준 내점수와 만점이 표시돼요. 안정은 차이 +0.5% 이상, 균형은 0~+0.5%, 공격은 -0.5~0%, 지원불가는 -0.5% 미만(모두 만점 대비 비율)이고, 기준 연도를 바꾸면 강조 열과 구간이, 50%·70% 컷을 바꾸면 모든 연도 환산컷·차이·구간이 함께 바뀌고, 백분위 칸은 선택한 연도 칸만 같은 구간 색으로 칠해요(50% 컷 백분위는 2026 칸만 공개돼 있어요). 평균 칸은 색 없이 표시해요. 과거 환산컷은 2023~2025학년도 입결에서 가져왔어요. 2025년은 50%·70% 컷이 함께 공개된 대학이 많지만 경희대·숭실대는 70% 컷만 있고, 2024년은 국립공주대를 빼면 70% 컷만 공개돼 50% 컷을 고르면 대부분 미공개이며, 2023년은 충북대·국립공주대만 50% 컷이 있어요. 중앙대·홍익대는 과거 환산컷이 없고, 서강대·명지대학교(서울)는 2025년만, 한양대는 2024·2025년만, 동국대는 2024년과 2025년 농어촌 일부만 있어요. 좁은 화면에서는 평균 칸을 숨기고, 모바일에서는 모집단위 아래에 백분위 네 해와 환산컷 네 해를 두 줄로 나눠 보여줘요. ‘평균’ 칸은 선택한 컷 기준 2023~2026 중 공개된 연도 값들의 평균이고, 아래 작은 글자는 평균에 들어간 연도 수예요. 그래서 50% 컷에서는 평균이 2026 값과 같아요.
     ‘미공개’는 대학이 그해 값을 공개하지 않은 경우예요. 농어촌 전형은 과거 연도 공개가 적어
     대부분 2026학년도 값만으로 판단해야 해요. 각 연도 칸의 큰 숫자는 그해 백분위이고,
@@ -863,11 +898,59 @@ function matchesGroup(r,g){
   return r.group===g;
 }
 
+/* 진로 필터 분류: 모집단위명·계열(사범)·교직이수 표시 기준 규칙 추정.
+   한 학과가 여러 진로에 걸치면 복수 태그를 붙이고, 필터는 고른 진로 중
+   하나라도 태그에 있으면 통과한다(복수 선택은 OR). */
+var CAREER_ORDER=['창업','사기업','공기업·공무원','학교','연구'];
+function careerTagsOf(r){
+  var u=r.unit, t={};
+  function has(re){ return re.test(u); }
+  function add(x){ t[x]=1; }
+  var free=has(/자유전공|자율전공|전공자유|열린전공|자율학부|자율미래|미래사회인재|미래융합|퇴계혁신|인터칼리지|인문\/인문/);
+  /* 학교(교사): 사범계열 전체 + 교직이수 개설학과 + 아동·청소년 교육 계열 */
+  if(r.sabeom || r.gyo || has(/유아교육|특수교육|초등교육|한국어교육|평생교육|스포츠교육|교육학$|한문교육$|아동학과|아동학부|아동학전공|청소년지도|상담학과/)) add('학교');
+  /* 공기업·공무원 */
+  if(has(/행정|공공|정책|경찰|소방|국가안보|국가전략|사회복지|가족복지|생활복지|생활환경복지|아동복지|청소년지도|상담학과|법학|법무|정치외교|정치국제|정치행정|국제관계|Diplomacy|세무|철도경영|항공서비스|해양수산|도시계획|도시사회|도시・자치|지역사회개발|공간환경|주거환경|문헌정보|지리학과|통계|소비자|간호|북한학|산업보안/)) add('공기업·공무원');
+  if(has(/경제/) && !has(/경영·금융교육/)) add('공기업·공무원');
+  if(has(/사회과학|사회계열/)) add('공기업·공무원');
+  /* 사기업 */
+  if(has(/경영|경제|무역|통상|금융|회계|세무|광고홍보|언론홍보|미디어|커뮤니케이션|언론|영상|호텔|관광|외식|조리|의류|의상|디자인|콘텐츠|국제학|국제경영|국제통상|국제금융|국제물류|물류|유통|심리|상담학과|부동산|식품산업|식품유통|스포츠산업|정보시스템|경영정보|빅데이터|데이터사이언스|컴퓨터|AI|ICT|소비자|법학|법무|항공서비스|해양수산|간호|건축|산업보안|리더십|지식융합|글로벌리더|글로벌비즈니스|Global Business|Business|Trade|ELLT|Adams|게페르트|국제지역|지역학|경상|상경|사회과학|사회계열|인문계열|인문과학|인문사회|인문대학|인문학부|문화관광|지적재산|언어정보/)) add('사기업');
+  /* 어문·외국어·지역학: 해외영업(사기업)과 학문 연구 복수 */
+  if(has(/어문|영문|독문|불문|중문|일문|노문|노어|한문학과|한국어문|한국어학과|국어국문|영문학|영미문학|영미인문|언어학|언어인지|외국어|네덜란드어|독일어|러시아어|루마니아|말레이|몽골어|베트남어|세르비아|스칸디나비아어|스페인어|아랍어|우크라이나어|이탈리아어|인도어|중국어|태국어|터키|튀르키예|페르시아|포르투갈어|폴란드|프랑스어|헝가리|체코|그리스|일본어|영어|중국학과|일본학과|러시아학과|몽골학과|태국학과|베트남학과|우크라이나학과|중앙아시아|아프리카|독일학과|독일유럽|러시아・유라시아|러시아중앙아시아|스페인\.|프랑스\.|중국문화|일본언어문화|아시아문화|유럽문화|독일언어|러시아언어|프랑스언어|중국언어|일본학|중국학|한국학|글로벌한국|특수외국어|핵심외국어|국가전략언어|국제지역|지역학|융합일본지역|중국외교통상|중국정경|아랍지역/)){ add('사기업'); add('연구'); }
+  if(has(/국어국문|한국어문/)) delete t['사기업'];
+  /* 창업: 창업·벤처·융합·자유전공 계열과 개업·창작 성격 학과 */
+  if(free || has(/창업|벤처|중소기업|Culture & Technology|Finance & AI|디지털콘텐츠|투어리즘|AI융합|AI빅데이터|AI소프트웨어|Social Science & AI|글로벌융합|문화사회융합|문화와사회융합|인문사회융합|인문사회과학융합|지식융합|융합경영|융합인재|융합일본지역|융합전공학부|글로벌바이오|첨단기술융합|스마트유통물류|외식상품|조리|부동산|디자인|콘텐츠|디지털미디어|문예창작|한의예|건축|의류|의상|호텔관광외식|AI경영정보|AI비즈니스|빅데이터|컴퓨터·AI|컴퓨터・AI|문화콘텐츠|지적재산|역사콘텐츠|한일문화콘텐츠/)){ add('창업'); add('사기업'); }
+  if(has(/문헌정보학전공/)) delete t['창업'];
+  if(has(/철도경영/)) delete t['사기업'];
+  /* 연구: 인문학·사회과학 학문 계열 */
+  if(has(/사학|역사|국사|고고|문화재|문화유산|미술사|철학|지리학과|문헌정보|통계|사회학|정보사회|문화인류|인류학|문화와사회|기독교|불교|심리|정치외교|정치국제|국제관계|북한학|인문학부|인문계열|인문과학|인문사회|인문대학|어문학부|문화학부|문화학과|영상문화|아동가족|아동학과|아동학부|언어학|언어인지|언어정보|문예창작|SCIENCE기반|공간환경|바이오|글로벌한국|한국학|사회과학|사회계열|리더십과조직과학|교육학$/)) add('연구');
+  /* 사범계열은 학교 중심. 교육학과·교육공학과만 연구를 함께 붙인다 */
+  if(r.sabeom && !r.gyo){
+    if(has(/교육학과|교육공학과|교육학$/)){ add('연구'); }
+    else { delete t['연구']; delete t['사기업']; delete t['공기업·공무원']; delete t['창업']; }
+    add('학교');
+  }
+  if(!Object.keys(t).length){ add('연구'); add('사기업'); }
+  return CAREER_ORDER.filter(function(x){ return t[x]; });
+}
+ROWS.forEach(function(r){ r.career=careerTagsOf(r); });
+function matchesCareer(r,sel){
+  if(!sel || !sel.length) return true;
+  return sel.some(function(x){ return r.career.indexOf(x)>=0; });
+}
+function careerTagHtml(r,sel){
+  return '<span class="career-tags" aria-label="진로 분류(추정): '+esc(r.career.join(', '))+'">'+
+    r.career.map(function(x){
+      var label=x==='학교'?'학교(교사)':x;
+      return '<span class="career-tag'+(sel && sel.indexOf(x)>=0?' on':'')+'">'+esc(label)+'</span>';
+    }).join('')+'</span>';
+}
+
 var state = {
   tab:'main', cut:'70', simCut:'70', year:'2026', simYear:'2026',
-  fUni:'전체', fRegion:'전체', fGroup:'전체', fSeries:'전체', fCat:'전체', fGun:'전체', fSearch:'', fSort:'low', fBand:null,
+  fUni:'전체', fRegion:'전체', fGroup:'전체', fCareer:[], fSeries:'전체', fCat:'전체', fGun:'전체', fSearch:'', fSort:'low', fBand:null,
   slots:{'가':null,'나':null,'다':null},
-  pickGun:'가', pickCat:'전체', pickRegion:'전체', pickGroup:'전체', pickSearch:'', pickSort:'gap', hideNo:false, candLimit:60
+  pickGun:'가', pickCat:'전체', pickRegion:'전체', pickGroup:'전체', pickCareer:[], pickSearch:'', pickSort:'gap', hideNo:false, candLimit:60
 };
 
 function $(id){return document.getElementById(id)}
@@ -1125,6 +1208,7 @@ function filteredMain(){
     if(state.fUni!=='전체' && r.uni!==state.fUni) return false;
     if(state.fRegion!=='전체' && r.region!==state.fRegion) return false;
     if(!matchesGroup(r,state.fGroup)) return false;
+    if(!matchesCareer(r,state.fCareer)) return false;
     if(state.fSeries!=='전체' && r.series!==state.fSeries) return false;
     if(state.fCat!=='전체' && r.cat!==state.fCat) return false;
     if(state.fGun!=='전체' && r.g!==state.fGun) return false;
@@ -1159,6 +1243,7 @@ function renderMain(){
     if(state.fUni!=='전체' && r.uni!==state.fUni) return false;
     if(state.fRegion!=='전체' && r.region!==state.fRegion) return false;
     if(!matchesGroup(r,state.fGroup)) return false;
+    if(!matchesCareer(r,state.fCareer)) return false;
     if(state.fSeries!=='전체' && r.series!==state.fSeries) return false;
     if(state.fCat!=='전체' && r.cat!==state.fCat) return false;
     if(state.fGun!=='전체' && r.g!==state.fGun) return false;
@@ -1178,6 +1263,7 @@ function renderMain(){
   $('main-summary').innerHTML='<span><b>'+list.length+'개</b> 모집단위 · '+seriesNote+
     (state.fRegion!=='전체'?' · 지역 필터 '+state.fRegion:'')+
     (state.fGroup!=='전체'?' · 그룹 필터 '+state.fGroup:'')+
+    (state.fCareer.length?' · 진로 필터 '+state.fCareer.map(function(x){return x==='학교'?'학교(교사)':x}).join('·'):'')+
     ' · '+state.year+' '+state.cut+'% 환산컷 기준</span>'+chips+
     (state.fBand?'<span>색상을 다시 누르면 전체 보기</span>':'<span>색상을 누르면 그 구간만 봐요</span>');
   Array.prototype.forEach.call($('main-summary').querySelectorAll('[data-band]'),function(el){
@@ -1248,6 +1334,7 @@ function renderMain(){
       (showUni?'<div class="uni-name"><span class="uni-full">'+esc(r.uni)+'</span><span class="uni-short">'+esc(UNI_SHORT[r.uni]||r.uni)+'</span> <span class="uni-ratio">· '+esc(ratioLabel(r)+ratioShort(r))+'</span> <span class="uni-w">· 내 환산 '+(ms?fmtMy(ms.v):'-')+(myLabel?' ('+esc(myLabel)+')':'')+'</span></div>':'')+
       '<div class="unit-name">'+esc(r.unit)+unitMarks(r)+'</div>'+
       '<div class="unit-sub">'+esc(subLine(r, state.fCat==='전체', false, true))+'</div>'+
+      careerTagHtml(r,state.fCareer)+
       (!showUni && myLabel
         ? '<div class="ratio-line">'+esc(myLabel)+' · 반영 '+esc(ratioShort(r))+' · 내 환산점수 '+(ms?fmtMy(ms.v)+' / '+ms.max:'-')+'</div>'
         : '')+'</td>'+
@@ -1467,6 +1554,7 @@ function candidates(){
     if(state.pickCat!=='전체' && r.cat!==state.pickCat) return false;
     if(state.pickRegion!=='전체' && r.region!==state.pickRegion) return false;
     if(!matchesGroup(r,state.pickGroup)) return false;
+    if(!matchesCareer(r,state.pickCareer)) return false;
     if(!matchesSearch(r,q)) return false;
     if(state.hideNo && bandOf(r,state.simCut,state.simYear)==='no') return false;
     return true;
@@ -1487,6 +1575,7 @@ function renderCandidates(){
   $('pick-summary').innerHTML='<span>'+state.pickGun+'군 후보 <b>'+list.length+'개</b>'+
     (state.pickRegion!=='전체'?' · 지역 필터 '+state.pickRegion:'')+
     (state.pickGroup!=='전체'?' · 그룹 필터 '+state.pickGroup:'')+
+    (state.pickCareer.length?' · 진로 필터 '+state.pickCareer.map(function(x){return x==='학교'?'학교(교사)':x}).join('·'):'')+
     ' · '+state.simYear+' '+state.simCut+'% 환산컷 · '+(state.pickSort==='quota'?'2027 모집인원 많은 순':'내 환산점수와의 차이에 가까운 순')+'</span>'+
     '<span>인문·사범계열 모두 포함해요 · 국민·숭실·세종·단국·상명·명지·제주·충북·전남·전북·강원대는 시뮬레이터에서 제외했어요 · 2027 모집 0명·모집 없음도 제외했어요 · ⚠ 미확인은 요강 확인이 필요해요</span>';
   var shown=list.slice(0,state.candLimit);
@@ -1502,9 +1591,10 @@ function renderCandidates(){
       '<span class="c-main"><span class="c-uni">'+esc(r.uni)+' · '+r.cat+'전형</span>'+
       '<span class="c-unit" style="display:block">'+esc(r.unit)+unitMarks(r)+'</span>'+
       '<span class="c-sub" style="display:block">'+esc(subLine(r,false,true))+'</span>'+
+      careerTagHtml(r,state.pickCareer)+
       '<span class="ratio-line" style="display:block">'+esc(ratioLabel(r))+'반영 '+esc(ratioShort(r))+' · 내 환산점수 '+(myScore(r)?fmtMy(myScore(r).v)+' / '+myScore(r).max:'-')+'</span>'+
       '</span>'+val+'</button>';
-  }).join(''):'<div class="empty">조건에 맞는 후보가 없어요.<br/>그룹·지역·전형 필터를 바꿔보세요.</div>';
+  }).join(''):'<div class="empty">조건에 맞는 후보가 없어요.<br/>진로·그룹·지역·전형 필터를 바꿔보세요.</div>';
   $('cand-more').hidden=list.length<=state.candLimit;
   Array.prototype.forEach.call($('cand-list').querySelectorAll('[data-cand]'),function(el){
     el.addEventListener('click',function(){
@@ -1638,6 +1728,31 @@ segWire('p-gun',function(v){state.pickGun=v;state.candLimit=60;renderCandidates(
 segWire('p-cat',function(v){state.pickCat=v;state.candLimit=60;renderCandidates()});
 segWire('p-region',function(v){state.pickRegion=v;state.candLimit=60;renderCandidates()});
 segWire('p-group',function(v){state.pickGroup=v;state.candLimit=60;renderCandidates()});
+/* 진로 필터는 복수 선택 토글: '전체'는 선택 해제, 나머지는 켜고 끈다(하나도 없으면 전체) */
+function careerWire(id,getSel,setSel,fn){
+  var box=$(id);
+  function sync(){
+    var sel=getSel();
+    Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
+      var v=b.getAttribute('data-v');
+      var on=v==='전체' ? !sel.length : sel.indexOf(v)>=0;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  Array.prototype.forEach.call(box.querySelectorAll('button'),function(el){
+    el.addEventListener('click',function(){
+      var v=el.getAttribute('data-v'), sel=getSel().slice();
+      if(v==='전체') sel=[];
+      else if(sel.indexOf(v)>=0) sel=sel.filter(function(x){return x!==v});
+      else sel.push(v);
+      setSel(sel); sync(); fn();
+    });
+  });
+  sync();
+}
+careerWire('f-career',function(){return state.fCareer},function(v){state.fCareer=v},function(){renderMain()});
+careerWire('p-career',function(){return state.pickCareer},function(v){state.pickCareer=v},function(){state.candLimit=60;renderCandidates()});
 /* 그룹 필터 버튼 행 수: 메인은 전체 모집단위, 후보는 시뮬레이터 후보 풀(제외 대학·모집 없음 제외) 기준 */
 (function(){
   function fill(id,pool){
@@ -1649,6 +1764,17 @@ segWire('p-group',function(v){state.pickGroup=v;state.candLimit=60;renderCandida
   }
   fill('f-group',ROWS);
   fill('p-group',ROWS.filter(function(r){return !isNoQuota27(r) && !isSimExcluded(r)}));
+  /* 진로 버튼 행 수: 복수 태그라 합계가 전체보다 클 수 있다 */
+  function fillCareer(id,pool){
+    var cnt={'전체':pool.length};
+    CAREER_ORDER.forEach(function(x){cnt[x]=0});
+    pool.forEach(function(r){ r.career.forEach(function(x){cnt[x]++}); });
+    Array.prototype.forEach.call($(id).querySelectorAll('[data-cnt]'),function(el){
+      el.textContent=cnt[el.getAttribute('data-cnt')].toLocaleString('ko-KR');
+    });
+  }
+  fillCareer('f-career',ROWS);
+  fillCareer('p-career',ROWS.filter(function(r){return !isNoQuota27(r) && !isSimExcluded(r)}));
 })();
 $('p-search').addEventListener('input',function(){state.pickSearch=this.value;state.candLimit=60;renderCandidates()});
 $('p-sort').addEventListener('change',function(){state.pickSort=this.value;state.candLimit=60;renderCandidates()});
