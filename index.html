@@ -65,6 +65,29 @@
   .help-video-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;
     padding:9px 15px;font-weight:800;font-size:13.5px;color:var(--navy);min-height:42px;white-space:nowrap}
   .help-video-btn:hover{border-color:var(--navy)}
+  .share-btn{border:1px solid var(--navy);background:var(--navy);border-radius:999px;
+    padding:9px 15px;font-weight:800;font-size:13.5px;color:var(--navy-ink);min-height:42px;white-space:nowrap}
+  .share-btn:hover{opacity:.88}
+  .share-btn:focus-visible,.help-video-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* 목록공유 선택 대화상자(네이티브 dialog) */
+  .share-dialog{width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;
+    border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);
+    box-shadow:0 24px 64px rgba(10,18,28,.4)}
+  .share-dialog::backdrop{background:rgba(10,18,28,.62)}
+  .share-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .share-head h2{margin:0;font-size:18px}
+  .share-head .help-close{margin-left:auto}
+  .share-meta{margin:0 0 14px;font-size:13px;color:var(--sub);line-height:1.6;word-break:keep-all}
+  .share-meta b{color:var(--ink)}
+  .share-options{display:grid;gap:10px}
+  .share-options button{border:1px solid var(--line);background:var(--chip);border-radius:13px;
+    padding:14px 16px;text-align:left;min-height:56px;width:100%}
+  .share-options button:hover:not(:disabled){border-color:var(--navy)}
+  .share-options button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .share-options button:disabled{opacity:.45;cursor:not-allowed}
+  .share-opt-title{display:block;font-size:15.5px;font-weight:800;color:var(--ink)}
+  .share-opt-desc{display:block;margin-top:3px;font-size:12.5px;color:var(--sub);line-height:1.5;word-break:keep-all}
+  .share-note{margin:12px 2px 0;font-size:12px;color:var(--sub);line-height:1.55;word-break:keep-all}
   /* 대학 선택칸 풍선도움말 */
   .uni-group{position:relative}
   .uni-select-row{display:flex;align-items:center;gap:4px}
@@ -416,6 +439,7 @@
         <button id="tab-main" class="on" type="button">메인페이지</button>
         <button id="tab-sim" type="button">시뮬레이터</button>
       </nav>
+      <button class="share-btn" id="share-open" type="button" aria-haspopup="dialog">목록공유</button>
       <button class="help-video-btn" id="help-open" type="button" aria-haspopup="dialog">▶ 도움말 동영상</button>
       <div class="scorebox" id="scorebox">
         <span class="score-item"><span class="score-label">내 평균백분위</span> <span class="score-val">80.8</span>
@@ -714,6 +738,24 @@
     <p class="help-note">장면 버튼을 누르면 그 부분부터 재생돼요. 동영상은 기존 20곳 기준으로 설명하고, 추가 대학도 같은 방식으로 봐요. 색 구분은 이제 선택한 연도 환산컷과 내 환산점수의 차이 기준이라 동영상 설명과 다를 수 있어요. 학교 목록이 어떻게 골라졌는지는 대학 선택칸 옆 ⓘ에서도 바로 확인할 수 있어요.</p>
   </div>
 </div>
+<dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+  <div class="share-head">
+    <h2 id="share-title">목록 공유</h2>
+    <button class="help-close" id="share-close" type="button" aria-label="목록 공유 닫기">✕</button>
+  </div>
+  <p class="share-meta" id="share-meta"></p>
+  <div class="share-options">
+    <button id="share-text" type="button">
+      <span class="share-opt-title">텍스트로 공유</span>
+      <span class="share-opt-desc" id="share-text-desc">전체 목록을 텍스트로 공유하거나 복사해요.</span>
+    </button>
+    <button id="share-image" type="button">
+      <span class="share-opt-title">이미지로 공유</span>
+      <span class="share-opt-desc" id="share-image-desc">목록을 PNG 이미지로 만들어 공유하거나 저장해요.</span>
+    </button>
+  </div>
+  <p class="share-note">한 줄 형식은 학교 - 학과 - 군 - 전형 - 2027 모집인원 - 진로예요.</p>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1623,8 +1665,8 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){t.classList.remove('show')},2200);
 }
-function copyText(text){
-  function done(){ toast('조합을 복사했어요'); }
+function copyText(text,msg){
+  function done(){ toast(msg||'조합을 복사했어요'); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,function(){fallback()});
   } else fallback();
@@ -1636,6 +1678,218 @@ function copyText(text){
     document.body.removeChild(ta);
   }
 }
+/* ---------- 목록공유 ----------
+   메인 표에서는 현재 필터·정렬이 적용된 목록 전체를, 시뮬레이터에서는
+   슬롯에 담은 조합(없으면 현재 후보 목록)을 공유한다.
+   한 줄 형식: 학교 - 학과 - 군 - 전형 - 2027 모집인원 - 진로 */
+var SHARE_IMAGE_MAX=100;
+function careerLabel(x){ return x==='학교'?'학교(교사)':x; }
+function shareLine(r){
+  return [r.uni, r.unit,
+    r.g27+'군'+(r.g27!==r.g?' (2027 이동)':''),
+    r.cat+'전형',
+    '2027 모집 '+q27WarnPrefix(r)+q27Text(r)+(isUnconfirmed27(r)?' (요강 확인 필요)':''),
+    r.career.map(careerLabel).join('·')].join(' - ');
+}
+function shareDateStr(){
+  var d=new Date(), p=function(n){return (n<10?'0':'')+n};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function shareData(){
+  if(state.tab==='sim'){
+    var filled=['가','나','다'].map(function(g){return state.slots[g]==null?null:ROWS[state.slots[g]]})
+      .filter(function(r){return r});
+    if(filled.length){
+      return {rows:filled, scope:'시뮬레이터 조합',
+        cond:'가·나·다군 슬롯에 담은 조합 · '+state.simYear+' '+state.simCut+'% 환산컷 기준'};
+    }
+    var parts=[state.pickGun+'군 후보'];
+    if(state.pickCat!=='전체') parts.push(state.pickCat+'전형');
+    if(state.pickRegion!=='전체') parts.push('지역 '+state.pickRegion);
+    if(state.pickGroup!=='전체') parts.push('그룹 '+state.pickGroup);
+    if(state.pickCareer.length) parts.push('진로 '+state.pickCareer.map(careerLabel).join('·'));
+    if(state.pickSearch.trim()) parts.push('검색 "'+state.pickSearch.trim()+'"');
+    if(state.hideNo) parts.push('지원불가 숨김');
+    parts.push(state.simYear+' '+state.simCut+'% 환산컷 기준');
+    parts.push(state.pickSort==='quota'?'2027 모집인원 많은순':'내 환산점수 차이 가까운순');
+    return {rows:candidates(), scope:'시뮬레이터 후보 목록', cond:parts.join(' · ')};
+  }
+  var mp=[];
+  if(state.fUni!=='전체') mp.push(state.fUni);
+  if(state.fRegion!=='전체') mp.push('지역 '+state.fRegion);
+  if(state.fGroup!=='전체') mp.push('그룹 '+state.fGroup);
+  if(state.fCareer.length) mp.push('진로 '+state.fCareer.map(careerLabel).join('·'));
+  if(state.fSeries!=='전체') mp.push(state.fSeries+'계열');
+  if(state.fCat!=='전체') mp.push(state.fCat+'전형');
+  if(state.fGun!=='전체') mp.push(state.fGun+'군');
+  if(state.fSearch.trim()) mp.push('검색 "'+state.fSearch.trim()+'"');
+  if(state.fBand) mp.push('구간 '+(state.fBand==='none'?'미공개':BAND_LABEL[state.fBand]));
+  if(!mp.length) mp.push('전체 대학·전체 필터');
+  mp.push(state.year+' '+state.cut+'% 환산컷 기준');
+  mp.push({'low':'환산컷 차이 큰순','high':'환산컷 차이 작은순','name':'모집단위 이름순',
+    'comp':'2026 경쟁률 높은순','quota':'2027 모집인원 많은순'}[state.fSort]||'');
+  return {rows:filteredMain(), scope:'메인 표 목록', cond:mp.join(' · ')};
+}
+function shareTextContent(data){
+  var lines=['정시 모집단위 목록 · '+data.scope+' ('+shareDateStr()+')',
+    '조건: '+data.cond+' · 총 '+data.rows.length+'개',
+    '학교 - 학과 - 군 - 전형 - 2027 모집인원 - 진로',''];
+  data.rows.forEach(function(r){ lines.push(shareLine(r)); });
+  lines.push('','진로 분류는 학과명 기준 추정이에요. 2027 모집인원은 수시 미충원 이월 전 확정인원 기준이라 최종 인원은 달라질 수 있어요.');
+  return lines.join('\n');
+}
+function shareAsText(data){
+  var text=shareTextContent(data);
+  if(navigator.share){
+    navigator.share({title:'정시 모집단위 목록',text:text}).then(
+      function(){ toast('목록 '+data.rows.length+'개를 공유했어요'); },
+      function(err){
+        if(err && err.name==='AbortError') return;
+        copyText(text,'목록 '+data.rows.length+'개를 복사했어요');
+      });
+  } else {
+    copyText(text,'목록 '+data.rows.length+'개를 복사했어요');
+  }
+}
+/* canvas 텍스트 줄바꿈: 공백 없는 긴 모집단위명도 글자 단위로 접는다 */
+function wrapCanvasText(ctx,text,maxWidth){
+  var lines=[], cur='';
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(cur && ctx.measureText(cur+ch).width>maxWidth){
+      lines.push(cur.replace(/\s+$/,''));
+      cur=ch.replace(/^\s+/,'');
+    } else cur+=ch;
+  }
+  if(cur) lines.push(cur);
+  return lines.length?lines:[''];
+}
+function buildShareImage(data){
+  var rows=data.rows.slice(0,SHARE_IMAGE_MAX);
+  var truncated=data.rows.length>rows.length;
+  var W=1080, PAD=52, FONT='"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif';
+  var measure=document.createElement('canvas').getContext('2d');
+  measure.font='600 25px '+FONT;
+  var metaLines=wrapCanvasText(measure,'조건: '+data.cond,W-PAD*2);
+  var rowLines=rows.map(function(r){
+    measure.font='700 28px '+FONT;
+    var main=wrapCanvasText(measure,r.uni+' - '+r.unit,W-PAD*2-64);
+    measure.font='600 24px '+FONT;
+    var sub=wrapCanvasText(measure,
+      r.g27+'군'+(r.g27!==r.g?' (2027 이동)':'')+' · '+r.cat+'전형 · 2027 모집 '+
+      q27WarnPrefix(r)+q27Text(r)+(isUnconfirmed27(r)?' (요강 확인 필요)':'')+
+      ' · 진로 '+r.career.map(careerLabel).join('·'),W-PAD*2-64);
+    return {main:main,sub:sub,h:main.length*37+sub.length*33+24};
+  });
+  var headerH=118, metaH=metaLines.length*34+58;
+  var rowsH=rowLines.reduce(function(s,x){return s+x.h},0);
+  measure.font='700 24px '+FONT;
+  var truncLines=truncated?wrapCanvasText(measure,
+    '전체 '+data.rows.length+'개 중 처음 '+rows.length+'개만 표시했어요. 전체는 텍스트 공유를 이용해 주세요.',W-PAD*2):[];
+  measure.font='600 22px '+FONT;
+  var noteLines=wrapCanvasText(measure,
+    '진로 분류는 학과명 기준 추정 · 2027 모집인원은 수시 미충원 이월 전 확정인원 기준',W-PAD*2);
+  var footH=truncLines.length*40+noteLines.length*36+42;
+  var canvas=document.createElement('canvas');
+  canvas.width=W; canvas.height=headerH+metaH+rowsH+footH;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,canvas.height);
+  ctx.fillStyle='#1d3a5f'; ctx.fillRect(0,0,W,headerH);
+  ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#ffffff'; ctx.font='800 40px '+FONT;
+  ctx.fillText('정시 모집단위 목록',PAD,58);
+  ctx.font='600 24px '+FONT; ctx.fillStyle='#c9d8ea';
+  ctx.fillText(data.scope+' · 총 '+data.rows.length+'개 · '+shareDateStr(),PAD,96);
+  var y=headerH+42;
+  ctx.fillStyle='#5b6b7c'; ctx.font='600 25px '+FONT;
+  metaLines.forEach(function(line){ ctx.fillText(line,PAD,y); y+=34; });
+  y+=16;
+  rowLines.forEach(function(rl,idx){
+    if(idx%2===0){ ctx.fillStyle='#f4f6f9'; ctx.fillRect(0,y,W,rl.h); }
+    ctx.fillStyle='#b7791f'; ctx.font='800 24px '+FONT;
+    ctx.fillText(String(idx+1),PAD,y+38);
+    var ty=y+38;
+    ctx.fillStyle='#17222e'; ctx.font='700 28px '+FONT;
+    rl.main.forEach(function(line){ ctx.fillText(line,PAD+64,ty); ty+=37; });
+    ctx.fillStyle='#5b6b7c'; ctx.font='600 24px '+FONT;
+    rl.sub.forEach(function(line){ ctx.fillText(line,PAD+64,ty); ty+=33; });
+    y+=rl.h;
+  });
+  y+=40;
+  ctx.fillStyle='#9a6212'; ctx.font='700 24px '+FONT;
+  truncLines.forEach(function(line){ ctx.fillText(line,PAD,y); y+=40; });
+  ctx.fillStyle='#5b6b7c'; ctx.font='600 22px '+FONT;
+  noteLines.forEach(function(line){ ctx.fillText(line,PAD,y); y+=36; });
+  return canvas;
+}
+var shareImageBusy=false;
+function shareAsImage(data){
+  if(shareImageBusy) return;
+  shareImageBusy=true;
+  var ready=(document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready,new Promise(function(res){setTimeout(res,800)})])
+    : Promise.resolve();
+  ready.then(function(){
+    var canvas=buildShareImage(data);
+    canvas.toBlob(function(blob){
+      shareImageBusy=false;
+      if(!blob){ toast('이미지를 만들지 못했어요'); return; }
+      var name='정시-모집단위-목록-'+shareDateStr()+'.png';
+      var file=null;
+      try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
+      function download(){
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},4000);
+        toast(data.rows.length>SHARE_IMAGE_MAX
+          ? '이미지를 저장했어요. 처음 '+SHARE_IMAGE_MAX+'개만 담겼어요'
+          : '목록 이미지 '+data.rows.length+'개를 저장했어요');
+      }
+      if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+        navigator.share({title:'정시 모집단위 목록',files:[file]}).then(
+          function(){ toast('목록 이미지를 공유했어요'); },
+          function(err){ if(!(err && err.name==='AbortError')) download(); });
+      } else download();
+    },'image/png');
+  },function(){ shareImageBusy=false; toast('이미지를 만들지 못했어요'); });
+}
+(function(){
+  var dialog=$('share-dialog'), openBtn=$('share-open'), current=null;
+  function close(){ if(dialog.open) dialog.close(); else dialog.removeAttribute('open'); }
+  openBtn.addEventListener('click',function(){
+    current=shareData();
+    var n=current.rows.length;
+    $('share-meta').innerHTML=n
+      ? '<b>'+esc(current.scope)+' '+n+'개</b>를 공유해요.<br/>'+esc(current.cond)
+      : '지금 조건에 맞는 모집단위가 없어요. 필터를 바꾼 뒤 다시 눌러 주세요.';
+    $('share-text-desc').textContent=n
+      ? '전체 '+n+'개를 한 줄씩 텍스트로 공유하거나 복사해요.'
+      : '공유할 목록이 없어요.';
+    $('share-image-desc').textContent=!n
+      ? '공유할 목록이 없어요.'
+      : (n>SHARE_IMAGE_MAX
+        ? 'PNG 이미지로 만들어 공유하거나 저장해요. 이미지는 처음 '+SHARE_IMAGE_MAX+'개까지만 담겨요.'
+        : n+'개를 PNG 이미지로 만들어 공유하거나 저장해요.');
+    $('share-text').disabled=!n;
+    $('share-image').disabled=!n;
+    if(typeof dialog.showModal==='function') dialog.showModal();
+    else dialog.setAttribute('open','');
+    (n?$('share-text'):$('share-close')).focus();
+  });
+  $('share-close').addEventListener('click',close);
+  dialog.addEventListener('click',function(e){ if(e.target===dialog) close(); });
+  dialog.addEventListener('close',function(){ openBtn.focus(); });
+  $('share-text').addEventListener('click',function(){
+    if(!current || !current.rows.length) return;
+    var data=current; close(); shareAsText(data);
+  });
+  $('share-image').addEventListener('click',function(){
+    if(!current || !current.rows.length) return;
+    var data=current; close(); shareAsImage(data);
+  });
+})();
 function segWire(id,fn){
   var box=$(id);
   Array.prototype.forEach.call(box.querySelectorAll('button'),function(el){
