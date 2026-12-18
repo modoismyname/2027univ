@@ -522,6 +522,7 @@
           <option value="high">환산컷 차이 작은순</option>
           <option value="name">모집단위 이름순</option>
           <option value="comp">2026 경쟁률 높은순</option>
+          <option value="quota">2027 모집인원 많은순</option>
         </select>
       </div>
     </div>
@@ -613,6 +614,13 @@
         <div class="fgroup">
           <label for="p-search">대학·모집단위 검색</label>
           <input class="search" id="p-search" type="search" placeholder="예: 부산, 경영" />
+        </div>
+        <div class="fgroup">
+          <label for="p-sort">정렬</label>
+          <select id="p-sort">
+            <option value="gap">내 환산점수 차이 가까운순</option>
+            <option value="quota">2027 모집인원 많은순</option>
+          </select>
         </div>
         <label class="check"><input type="checkbox" id="p-hideno" /> 지원불가 숨기기</label>
       </div>
@@ -859,7 +867,7 @@ var state = {
   tab:'main', cut:'70', simCut:'70', year:'2026', simYear:'2026',
   fUni:'전체', fRegion:'전체', fGroup:'전체', fSeries:'전체', fCat:'전체', fGun:'전체', fSearch:'', fSort:'low', fBand:null,
   slots:{'가':null,'나':null,'다':null},
-  pickGun:'가', pickCat:'전체', pickRegion:'전체', pickGroup:'전체', pickSearch:'', hideNo:false, candLimit:60
+  pickGun:'가', pickCat:'전체', pickRegion:'전체', pickGroup:'전체', pickSearch:'', pickSort:'gap', hideNo:false, candLimit:60
 };
 
 function $(id){return document.getElementById(id)}
@@ -1084,6 +1092,17 @@ function q27Text(r){
    '미지정'은 정원 외 등으로 지원 가능한 경우가 있어 그대로 담을 수 있게 두고,
    '미확인'(null)은 차단하지 않되 ⚠ 경고 표시만 한다. */
 function isNoQuota27(r){ return r.q27==='모집 없음' || r.q27==='0' || r.q27===0; }
+/* 2027 모집인원 정렬값: 숫자 문자열만 숫자로 본다. '미지정'·'모집 없음'·미확인(null)과
+   '상경계열 8명(계열선발)'처럼 계열 전체 인원을 적은 설명 문자열은 모집단위 인원이 아니므로 null */
+function q27Num(r){ return (typeof r.q27==='string' && /^[0-9]+$/.test(r.q27)) ? parseInt(r.q27,10) : null; }
+/* 모집인원 많은순: 숫자 내림차순, 숫자 아닌 행은 뒤로, 동률·비숫자끼리는 대학·모집단위 이름순 */
+function cmpQuota27(a,b){
+  var qa=q27Num(a), qb=q27Num(b);
+  if(qa!=null && qb!=null && qa!==qb) return qb-qa;
+  if(qa==null && qb!=null) return 1;
+  if(qa!=null && qb==null) return -1;
+  return a.uni.localeCompare(b.uni,'ko') || a.unit.localeCompare(b.unit,'ko');
+}
 /* 시뮬레이터(프리셋·후보·메인 표 담기)에서 제외하는 대학 11곳. 메인 표 조회는 그대로 둔다 */
 var SIM_EXCLUDED = ['국민대학교','숭실대학교','세종대학교','단국대학교(죽전)','상명대학교(서울)','명지대학교(서울)','제주대학교','충북대학교','전남대학교','전북대학교','강원대학교'];
 function isSimExcluded(r){ return SIM_EXCLUDED.indexOf(r.uni)>=0; }
@@ -1119,6 +1138,7 @@ function filteredMain(){
   });
   list.sort(function(a,b){
     if(state.fSort==='comp') return (b.comp==null?-1e9:b.comp)-(a.comp==null?-1e9:a.comp);
+    if(state.fSort==='quota') return cmpQuota27(a,b);
     if(state.fSort==='name') return a.uni.localeCompare(b.uni,'ko') || a.unit.localeCompare(b.unit,'ko');
     /* 환산컷 차이 비율 정렬: low=차이 큰순(쉬운순), high=차이 작은순. 미공개·비교 불가는 뒤로 */
     var ga=gapInfo(a,state.cut,state.year), gb=gapInfo(b,state.cut,state.year);
@@ -1450,6 +1470,7 @@ function candidates(){
     return true;
   });
   list.sort(function(a,b){
+    if(state.pickSort==='quota') return cmpQuota27(a,b);
     var ga=gapInfo(a,state.simCut,state.simYear), gb=gapInfo(b,state.simCut,state.simYear);
     if(!ga && !gb) return a.uni.localeCompare(b.uni,'ko');
     if(!ga) return 1;
@@ -1464,7 +1485,7 @@ function renderCandidates(){
   $('pick-summary').innerHTML='<span>'+state.pickGun+'군 후보 <b>'+list.length+'개</b>'+
     (state.pickRegion!=='전체'?' · 지역 필터 '+state.pickRegion:'')+
     (state.pickGroup!=='전체'?' · 그룹 필터 '+state.pickGroup:'')+
-    ' · '+state.simYear+' '+state.simCut+'% 환산컷 · 내 환산점수와의 차이에 가까운 순</span>'+
+    ' · '+state.simYear+' '+state.simCut+'% 환산컷 · '+(state.pickSort==='quota'?'2027 모집인원 많은 순':'내 환산점수와의 차이에 가까운 순')+'</span>'+
     '<span>인문·사범계열 모두 포함해요 · 국민·숭실·세종·단국·상명·명지·제주·충북·전남·전북·강원대는 시뮬레이터에서 제외했어요 · 2027 모집 0명·모집 없음도 제외했어요 · ⚠ 미확인은 요강 확인이 필요해요</span>';
   var shown=list.slice(0,state.candLimit);
   $('cand-list').innerHTML=shown.length?shown.map(function(r){
@@ -1628,6 +1649,7 @@ segWire('p-group',function(v){state.pickGroup=v;state.candLimit=60;renderCandida
   fill('p-group',ROWS.filter(function(r){return !isNoQuota27(r) && !isSimExcluded(r)}));
 })();
 $('p-search').addEventListener('input',function(){state.pickSearch=this.value;state.candLimit=60;renderCandidates()});
+$('p-sort').addEventListener('change',function(){state.pickSort=this.value;state.candLimit=60;renderCandidates()});
 $('p-hideno').addEventListener('change',function(){state.hideNo=this.checked;state.candLimit=60;renderCandidates()});
 $('cand-more').addEventListener('click',function(){state.candLimit+=60;renderCandidates()});
 
