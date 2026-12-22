@@ -15,6 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
 font-variant-numeric:tabular-nums;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .wrap{max-width:1120px;margin:0 auto;padding:14px 12px 56px}
+#topArea{display:flow-root}
 h1{font-size:19px;margin:2px 0 10px}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:12px}
 .score div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
@@ -48,8 +49,8 @@ padding:7px 11px;border-radius:8px;min-height:36px;cursor:pointer}
 #filterToggle{font:inherit;font-size:13.5px;font-weight:800;color:var(--accent);background:var(--card);border:1.5px solid var(--accent);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
 #filterToggle:active{transform:translateY(1px)}
 #filterToggle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-body.filters-hidden #filterToggle{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){body.filters-hidden #filterToggle{color:#0e1a29}}
+body.top-hidden #filterToggle{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){body.top-hidden #filterToggle{color:#0e1a29}}
 #filterSummary{font-size:13px;font-weight:600;color:var(--sub);flex:1 1 140px;min-width:0}
 #filterBody{margin-top:8px}
 .uni{background:var(--card);border:3px solid #000;border-radius:16px;padding:16px 14px 8px;margin-bottom:18px}
@@ -65,7 +66,7 @@ border:1.5px solid var(--accent);border-radius:999px;padding:6px 12px;min-height
 .uninav button:active{transform:translateY(1px)}
 .uninav button:disabled{opacity:.38;cursor:default;transform:none}
 .uni{scroll-margin-top:var(--stick)}
-body.filters-hidden{--stick:66px}
+body.top-hidden{--stick:66px}
 .gunsec h3{display:flex;align-items:center;gap:10px;margin:22px 0 11px;padding:11px 15px;border-radius:13px;
 color:#fff;font-size:22px;font-weight:800;letter-spacing:.03em;border:2.5px solid rgba(0,0,0,.6);
 box-shadow:0 2px 0 rgba(0,0,0,.35);print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -117,7 +118,7 @@ footer ul{margin:4px 0;padding-left:18px}
  .years{grid-template-columns:1fr 1fr}
  .unicount{text-align:left}
  :root{--stick:336px}
- body.filters-hidden{--stick:98px}
+ body.top-hidden{--stick:98px}
 }
 .uninav button.export-btn{background:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){.uninav button.export-btn{color:#0e1a29}}
@@ -126,11 +127,12 @@ footer ul{margin:4px 0;padding-left:18px}
 z-index:60;max-width:min(92vw,560px);background:#17222e;color:#fff;font-size:14px;font-weight:600;line-height:1.5;
 padding:12px 18px;border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;text-align:center}
 .export-toast.show{opacity:1;transform:translate(-50%,0)}
-@media print{.filters,nav.anchors,.uninav,.export-toast{display:none}.row{break-inside:avoid}.uni{border:0}}
+@media print{.filters,nav.anchors,.uninav,.export-toast{display:none}#topArea{display:flow-root!important}.row{break-inside:avoid}.uni{border:0}}
 </style>
 </head>
 <body>
 <main class="wrap">
+<div id="topArea">
 <h1>내 수능점수</h1>
 <div class="score">
 <div><span>국어 화법과작문</span><b>표준 123 · 백분위 86</b></div>
@@ -169,9 +171,10 @@ padding:12px 18px;border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,.35);opaci
 </ul>
 </details>
 <nav class="anchors" aria-label="학교 바로가기"><a href="#u-서강대">서강대</a><a href="#u-성균관대">성균관대</a><a href="#u-한양대">한양대</a><a href="#u-중앙대">중앙대</a><a href="#u-경희대">경희대</a><a href="#u-한국외대">한국외대</a><a href="#u-서울시립대">서울시립대</a><a href="#u-건국대">건국대</a><a href="#u-동국대">동국대</a><a href="#u-홍익대">홍익대</a><a href="#u-경북대">경북대</a><a href="#u-대구교대">대구교대</a><a href="#u-충남대">충남대</a><a href="#u-충북대">충북대</a><a href="#u-부산대">부산대</a></nav>
+</div>
 <div class="filters">
 <div class="filterbar">
-<button type="button" id="filterToggle" aria-expanded="true" aria-controls="filterBody">필터 숨기기 ▴</button>
+<button type="button" id="filterToggle" aria-expanded="true" aria-controls="topArea filterBody">상단 숨기기 ▴</button>
 <span id="filterSummary" hidden></span>
 <div id="count">전체 728개 모집단위</div>
 </div>
@@ -265,6 +268,9 @@ function setCut(mode){
   });
 }
 var toggleBtn=document.getElementById('filterToggle');
+var topArea=document.getElementById('topArea');
+var filtersEl=document.querySelector('.filters');
+var filterBody=document.getElementById('filterBody');
 var summaryEl=document.getElementById('filterSummary');
 var UNI_SHORT={'서강대학교':'서강대','성균관대학교':'성균관대','한양대학교':'한양대','중앙대학교':'중앙대','경희대학교':'경희대','한국외국어대학교':'한국외대','서울시립대학교':'서울시립대','건국대학교':'건국대','동국대학교':'동국대','홍익대학교':'홍익대','경북대학교':'경북대','대구교육대학교':'대구교대','충남대학교':'충남대','충북대학교':'충북대','부산대학교':'부산대'};
 function activeParts(){
@@ -282,16 +288,35 @@ function activeParts(){
 }
 function updateFilterBar(){
   var parts=activeParts();
-  var hidden=document.body.classList.contains('filters-hidden');
-  toggleBtn.textContent=hidden?('필터 표시'+(parts.length?' (적용 중)':'')+' ▾'):'필터 숨기기 ▴';
+  var hidden=document.body.classList.contains('top-hidden');
+  toggleBtn.textContent=hidden?('상단 표시'+(parts.length?' (적용 중)':'')+' ▾'):'상단 숨기기 ▴';
   toggleBtn.setAttribute('aria-expanded',hidden?'false':'true');
   summaryEl.hidden=!hidden;
   summaryEl.textContent=hidden?(parts.length?parts.join(' · '):'적용 중인 필터 없음'):'';
 }
 toggleBtn.addEventListener('click',function(){
-  var hidden=document.body.classList.toggle('filters-hidden');
-  document.getElementById('filterBody').hidden=hidden;
+  var beforeY=window.scrollY||window.pageYOffset||0;
+  var topH=topArea.offsetHeight;
+  var beforeH=topH+filtersEl.offsetHeight;
+  var wasHidden=document.body.classList.contains('top-hidden');
+  document.documentElement.style.overflowAnchor='none';
+  document.body.style.overflowAnchor='none';
+  var hidden=document.body.classList.toggle('top-hidden');
+  topArea.hidden=hidden;
+  filterBody.hidden=hidden;
   updateFilterBar();
+  var delta=beforeH-(topArea.offsetHeight+filtersEl.offsetHeight);
+  var atTop=wasHidden?beforeY<=80:beforeY<=topH;
+  var target=atTop?0:Math.max(0,beforeY-delta);
+  if(Math.abs(target-beforeY)>1){
+    document.documentElement.style.scrollBehavior='auto';
+    window.scrollTo(0,target);
+  }
+  requestAnimationFrame(function(){
+    document.documentElement.style.overflowAnchor='';
+    document.body.style.overflowAnchor='';
+    document.documentElement.style.scrollBehavior='';
+  });
 });
 function apply(){
   var n=0;
